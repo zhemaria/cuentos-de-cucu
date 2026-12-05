@@ -251,6 +251,7 @@ body.letra-grande{--letra:2.1rem}
   <h1 id="nombre-libro">Israel y su hermanito</h1>
   <a id="lnk-bib" href="../" aria-label="Volver a la biblioteca de cuentos">📚 <span class="txt">Biblioteca</span></a>
   <a id="lnk-ind" href="#indice" aria-label="Ir al índice">☰ <span class="txt">Índice</span></a>
+  <a id="lnk-video" href="https://youtu.be/6Br9oLXpppE" target="_blank" rel="noopener" aria-label="Ver el cuento animado en YouTube (se abre en una pestaña nueva)">🎬 <span class="txt">Video</span></a>
   <button id="btn-idioma" type="button" lang="en">English</button>
   <button id="btn-auto" type="button" aria-pressed="false" title="Al pasar la página, se lee en voz alta" aria-label="Léemelo: cada página se lee en voz alta al pasarla">🔊 <span class="txt">Léemelo</span></button>
   <button id="btn-letra" type="button" aria-pressed="false" title="Cambiar el tamaño de la letra" aria-label="Letra más grande">A+ <span class="txt">Letra</span></button>
@@ -1205,6 +1206,7 @@ const LIBRO = {
     const t = (sel, txt, aria) => { const el=$(sel); el.querySelector(".txt").textContent=txt; el.setAttribute("aria-label",aria); };
     t("#lnk-bib", tx("Biblioteca","Library"), tx("Volver a la biblioteca de cuentos","Back to the story library"));
     t("#lnk-ind", tx("Índice","Contents"), tx("Ir al índice","Go to the contents"));
+    t("#lnk-video", tx("Video","Video"), tx("Ver el cuento animado en YouTube (se abre en una pestaña nueva)","Watch the animated story on YouTube, narrated in Spanish (opens in a new tab)"));
     t("#btn-auto", tx("Léemelo","Read to me"), tx("Léemelo: cada página se lee en voz alta al pasarla","Read to me: each page is read aloud when you turn it"));
     t("#btn-letra", tx("Letra","Text"), tx("Letra más grande","Larger text"));
     $("#ant").setAttribute("aria-label",tx("Página anterior","Previous page")); $("#ant2").setAttribute("aria-label",tx("Página anterior","Previous page"));
