@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alejandro, de Texas a Cantabria</title>
+<meta name="description" content="Un cuento ilustrado por Cucu para Alejandro, en español y en inglés.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   LIBRO DE CUENTOS — plantilla reutilizable
+   El contenido del cuento está en el objeto LIBRO (más abajo).
+   ========================================================= */
+:root{
+  --papel:#fffaf0;
+  --papel-borde:#ead9b9;
+  --mesa:#2f4f6f;
+  --mesa-2:#24405c;
+  --tinta:#2b2b2b;
+  --titulo:#0b6fa4;
+  --acento:#e8792b;
+  --boton:#ffffff;
+  --sombra:0 18px 40px rgba(0,0,0,.35);
+  --letra:1.7rem;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:"Andika",system-ui,sans-serif;
+  color:var(--tinta);
+  background:radial-gradient(ellipse at top,var(--mesa) 0%,var(--mesa-2) 100%);
+  min-height:100dvh;
+  display:flex;flex-direction:column;
+}
+.salto{position:absolute;left:-999px;top:0;background:#fff;padding:.5rem 1rem;z-index:50}
+.salto:focus{left:1rem}
+
+/* ---------- barra superior ---------- */
+.barra{
+  display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;
+  padding:.6rem 1rem;color:#fff;
+}
+.barra h1{
+  font-family:"Fredoka",sans-serif;font-weight:600;font-size:1.15rem;
+  margin:0 auto 0 0;letter-spacing:.3px;
+}
+.barra a,.barra button{
+  font:inherit;font-size:.95rem;color:#fff;background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.3);border-radius:999px;
+  padding:.35rem .85rem;cursor:pointer;text-decoration:none;
+  min-height:40px;display:inline-flex;align-items:center;gap:.35rem;
+}
+.barra a:hover,.barra button:hover{background:rgba(255,255,255,.26)}
+.barra button[aria-pressed="true"]{background:var(--acento);border-color:var(--acento)}
+:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
+
+/* ---------- escenario del libro ---------- */
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:.5rem 1rem 1rem;gap:.75rem}
+.flecha{
+  flex:none;width:56px;height:56px;border-radius:50%;border:none;cursor:pointer;
+  background:var(--boton);color:var(--titulo);font-size:1.8rem;line-height:1;
+  box-shadow:0 4px 12px rgba(0,0,0,.3);
+}
+.flecha:disabled{opacity:.3;cursor:default}
+.libro{
+  position:relative;width:min(1400px,100%);
+  aspect-ratio:16/10;max-height:calc(100dvh - 150px);
+  perspective:4200px;
+}
+.hoja{
+  position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;
+  background:var(--papel);border-radius:10px;box-shadow:var(--sombra);
+  overflow:hidden;
+}
+/* lomo del libro */
+.hoja::after{
+  content:"";position:absolute;top:0;bottom:0;left:50%;width:46px;transform:translateX(-50%);
+  background:linear-gradient(90deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.13) 45%,rgba(0,0,0,.2) 50%,rgba(0,0,0,.13) 55%,rgba(0,0,0,0) 100%);
+  pointer-events:none;
+}
+.hoja.sola{grid-template-columns:1fr}
+.hoja.sola::after{display:none}
+.lado{position:relative;overflow:auto;padding:2.2rem 2.4rem;display:flex;flex-direction:column;justify-content:center}
+.lado.lamina{padding:0;background:#f3ead8;cursor:zoom-in}
+.lado.lamina img{width:100%;height:100%;object-fit:contain;display:block}
+.lado.lamina{overflow:hidden;isolation:isolate}
+.lado.lamina img.fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(22px) saturate(1.1) brightness(.92);transform:scale(1.2);z-index:-1}
+
+
+/* portada a doble página: título a la izquierda, lámina completa a la derecha */
+.lado.portada-izq{align-items:center;text-align:center;gap:1.1rem;
+  background:radial-gradient(ellipse at center,#fffdf7 0%,var(--papel) 60%,#f6ead2 100%)}
+.portada-izq .gran{font-family:"Fredoka",sans-serif;color:var(--titulo);font-size:clamp(2.2rem,4.2vw,3.6rem);line-height:1.08;margin:0}
+.portada-izq .sub{margin:0;font-size:1.3rem;color:var(--acento);font-weight:700}
+.portada-izq .cucu{width:96px;height:96px;border-radius:50%;object-fit:cover;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.abrir{font:inherit;font-weight:700;font-size:1.2rem;color:#fff;background:var(--acento);border:none;
+  border-radius:999px;padding:.7rem 1.6rem;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+/* paso suave para páginas de ancho completo */
+.hoja.suave{animation:suave .4s ease-out}
+@keyframes suave{from{opacity:.25}to{opacity:1}}
+
+/* hoja que gira sobre el lomo (solo en páginas dobles) */
+.voltea{position:absolute;top:0;bottom:0;width:50%;z-index:6;transform-style:preserve-3d;pointer-events:none}
+.voltea.der{left:50%;transform-origin:left center;animation:giraSig .75s ease-in-out forwards}
+.voltea.izq{left:0;transform-origin:right center;animation:giraAnt .75s ease-in-out forwards}
+@keyframes giraSig{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
+@keyframes giraAnt{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+.cara{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:var(--papel);overflow:hidden;display:flex}
+.cara > .lado{flex:1;min-width:0}
+.cara.atras{transform:rotateY(180deg)}
+.voltea.der .cara.frente,.voltea.izq .cara.atras{border-radius:0 10px 10px 0}
+.voltea.der .cara.atras,.voltea.izq .cara.frente{border-radius:10px 0 0 10px}
+/* sombra que recorre la hoja mientras gira */
+.cara::after{content:"";position:absolute;inset:0;pointer-events:none;animation:sombraHoja .75s ease-in-out forwards}
+@keyframes sombraHoja{0%{background:rgba(0,0,0,0)}50%{background:rgba(0,0,0,.18)}100%{background:rgba(0,0,0,0)}}
+.queda{position:absolute;top:0;bottom:0;width:50%;z-index:5;display:flex;background:var(--papel);overflow:hidden}
+.queda > .lado{flex:1;min-width:0}
+.queda.izq{left:0;border-radius:10px 0 0 10px}
+.queda.der{left:50%;border-radius:0 10px 10px 0}
+
+/* ---------- textos ---------- */
+.cuento p{font-size:var(--letra);line-height:1.7;margin:0 0 1rem}
+.titulo-cap{
+  font-family:"Fredoka",sans-serif;color:var(--titulo);text-align:center;
+  font-size:clamp(1.8rem,3.4vw,2.8rem);line-height:1.2;margin:0 0 1rem;
+}
+.num-cap{display:block;text-align:center;color:var(--acento);font-family:"Fredoka",sans-serif;
+  font-size:1.05rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:.4rem}
+.portadilla{text-align:center}
+.portadilla .gran{font-family:"Fredoka",sans-serif;color:var(--titulo);font-size:clamp(2rem,4vw,3.2rem);margin:.2rem 0 1rem}
+.portadilla .autor{font-size:1.3rem}
+.licencia{font-size:.8rem;color:#6b6b6b;margin-top:2rem}
+.lado.indice{padding:1.6rem 2rem}
+.indice h2{font-family:"Fredoka",sans-serif;color:var(--titulo);font-size:1.7rem;text-align:center;margin:0 0 .8rem}
+.indice ol{list-style:none;margin:0;padding:0;counter-reset:cap}
+.indice li{margin:.3rem 0}
+.indice li:not(.ex){counter-increment:cap}
+.indice a{
+  display:flex;gap:.7rem;align-items:center;padding:.45rem .75rem;border-radius:10px;
+  color:var(--tinta);text-decoration:none;font-size:1.05rem;background:#fff;border:1px solid var(--papel-borde);
+}
+.indice a:hover{background:#fff2df}
+.indice a::before{
+  content:counter(cap);flex:none;width:2rem;height:2rem;border-radius:50%;
+  display:grid;place-items:center;background:var(--titulo);color:#fff;font-weight:700;
+}
+.indice a.extra::before{content:"♥";background:var(--acento)}
+.lado.carta{justify-content:safe center;padding:1.6rem 2.2rem}
+.carta .escuchar{margin-top:.2rem}
+.lado.cuento{justify-content:safe center}
+
+.practica.larga ol,.practica.larga p{font-size:calc(var(--letra)*.7)}
+.lado.wg{background:#fdf7ec;align-items:center;justify-content:center;padding:1.2rem}
+.wg-tit{font-family:"Fredoka",sans-serif;font-size:1.3em;color:var(--titulo);margin:0 0 .6rem;text-align:center}
+.wg-msg{min-height:2.6em;text-align:center;font-weight:700;color:#1d6b35;margin:.6rem 0 0}
+.wg-rejilla{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;background:#b5652b;border-radius:18px;padding:.8rem;border:4px solid #7d4a1e}
+.wg-cosa{font:inherit;font-size:.85rem;background:#fff;border:3px solid #fff;border-radius:12px;padding:.4rem .2rem;min-height:84px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.2rem;color:#222}
+.wg-cosa span{font-size:2rem;line-height:1}
+.wg-cosa.bien{border-color:#2b9d4a;background:#e3f6e8}
+.wg-cosa.bien::after{content:"✓";color:#2b9d4a;font-weight:700}
+.wg-cosa.no{animation:wgno .4s}
+@keyframes wgno{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.wg-mapa{width:100%;display:flex;flex-direction:column;gap:.5rem}
+.wg-mapa-zona{width:100%;height:clamp(220px,48vh,420px);border-radius:12px;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.wg-botones{display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center}
+.wg-botones button,.wg-play{font:inherit;font-size:.9rem;font-weight:700;background:#0b6fa4;color:#fff;border:0;border-radius:999px;padding:.35rem .8rem;min-height:44px;cursor:pointer}
+.wg-rueda{text-align:center}
+.wg-letra{font-size:1.1em;line-height:1.6;background:#fff;border-radius:14px;padding:.8rem 1.2rem;margin:.4rem 0 .8rem}
+.wg-nota{font-size:.9em;color:#555;margin:0}
+.wg-juego{width:100%;display:flex;flex-direction:column;align-items:center;gap:.6rem}
+.wg-juego svg{width:100%;max-width:420px;height:auto;border-radius:14px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.wg-juego text,.wg-juego g,.wg-juego line{transition:transform .25s}
+.lado.practica{overflow-y:auto;justify-content:flex-start}
+.practica .titulo-cap{font-size:1.6em}
+.practica ol{font-size:calc(var(--letra)*.78);line-height:1.4;margin:.4rem 0 0;padding-left:1.4em}
+.practica li{margin:.25rem 0}
+.practica p{font-size:calc(var(--letra)*.78);margin:.3rem 0}
+.carta h2{font-family:"Fredoka",sans-serif;color:var(--titulo);margin:0 0 .6em;font-size:1.55em}
+.carta p{font-size:1em;line-height:1.55;margin:0 0 .6em}
+.lado.carta{font-size:1.05rem}
+.firma{font-family:"Fredoka",sans-serif;color:var(--titulo);font-size:1.25em;text-align:right}
+.fin{font-family:"Fredoka",sans-serif;color:var(--titulo);font-size:clamp(4rem,10vw,7rem);text-align:center;margin:0}
+.colorin{font-family:"Fredoka",sans-serif;color:var(--titulo);font-size:clamp(1.9rem,4.5vw,3rem);line-height:1.3;text-align:center;margin:0 0 1.2rem}
+.lado.video-hoja{padding:0;background:#111;display:flex;align-items:center;justify-content:center}
+.video-hoja video{width:100%;height:100%;object-fit:contain;background:#000}
+
+/* resaltado de lo que se está leyendo en voz alta (DUA: seguir el texto con la vista) */
+.frase,.palabra{border-radius:.25em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .2s,box-shadow .2s}
+.frase.leyendo{background:#fff3b0;box-shadow:0 0 0 .14em #fff3b0}
+.palabra.leyendo{background:#ffd54f;box-shadow:0 0 0 .1em #ffd54f}
+@media (prefers-reduced-motion: reduce){.frase,.palabra{transition:none}}
+@media (forced-colors: active){.frase.leyendo,.palabra.leyendo{background:Highlight;color:HighlightText;box-shadow:none}}
+
+/* botón de narración */
+.escuchar{
+  align-self:center;margin-top:.6rem;display:inline-flex;align-items:center;gap:.6rem;
+  font:inherit;font-size:1.05rem;font-weight:700;color:var(--titulo);
+  background:#fff;border:2px solid var(--titulo);border-radius:999px;padding:.3rem 1.1rem .3rem .3rem;cursor:pointer;
+}
+.escuchar img{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#e8f3fa}
+.escuchar .bocina{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:1.6rem;background:#e8f3fa}
+.escuchar[aria-pressed="true"]{background:var(--titulo);color:#fff}
+.escuchar:hover{box-shadow:0 0 0 4px rgba(11,111,164,.18)}
+
+/* pie */
+.pie{display:flex;align-items:center;justify-content:center;gap:1rem;color:#fff;padding:0 1rem .9rem;font-size:.95rem}
+.pie #contador{white-space:nowrap}
+.pie progress{width:min(320px,50vw);height:10px;accent-color:var(--acento)}
+
+/* visor de lámina grande */
+.visor{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:40;cursor:zoom-out}
+.visor.abierto{display:flex}
+.visor img{max-width:96vw;max-height:94dvh;border-radius:8px}
+.visor button{position:absolute;top:1rem;right:1rem;width:48px;height:48px;border-radius:50%;border:none;font-size:1.6rem;cursor:pointer}
+
+.pie .tocar{display:none;gap:.5rem}
+/* ---------- celular y tableta vertical: una página a la vez ---------- */
+@media (max-width:820px), (orientation:portrait){
+  main{padding:.25rem .5rem .5rem;gap:0}
+  .flecha{display:none}
+  .libro{aspect-ratio:auto;height:calc(100dvh - 140px);max-height:none}
+  .hoja{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow:auto}
+  .hoja::after{display:none}
+  .lado{padding:1.3rem 1.2rem;justify-content:flex-start}
+  .lado.lamina{aspect-ratio:4/3}
+  .hoja.portada{grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+  .portada-izq{padding:1rem 1rem .8rem;gap:.5rem}
+  .portada-izq .cucu{display:none}
+  .portada-izq .gran{font-size:2rem}
+  .hoja.portada .lado.lamina{aspect-ratio:auto;height:100%}
+  .indice + .lamina{display:none}
+  .hoja.sola{grid-template-rows:1fr}
+  .hoja.sola .lado{justify-content:center}
+  .hoja.sola .lado.lamina{aspect-ratio:auto;height:100%}
+  .barra{padding:.5rem .75rem;flex-wrap:nowrap;gap:.35rem}
+  .barra h1{font-size:1rem;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .barra a,.barra button{padding:.3rem .6rem;flex:none}
+  .barra .txt{display:none}
+  .libro{height:calc(100dvh - 125px)}
+  .pie .tocar{display:inline-flex}
+}
+.pie .tocar button{width:48px;height:48px;border-radius:50%;border:none;background:#fff;color:var(--titulo);font-size:1.5rem;cursor:pointer}
+.pie .tocar button:disabled{opacity:.3}
+
+body.letra-grande{--letra:2.1rem}
+#btn-idioma{font-weight:700}
+.indice h2{margin-bottom:.4rem}
+.indice li{margin:.18rem 0}
+.indice a{padding:.2rem .6rem;font-size:1rem}
+.indice a::before{width:1.7rem;height:1.7rem}
+.lado.cuento p{line-height:1.6}
+@media (max-width:820px), (orientation:portrait){
+  .hoja:not(.portada):not(.sola) .lado.lamina{aspect-ratio:auto;height:58dvh}
+  /* láminas apaisadas (16:9): la lámina ocupa solo lo que mide la imagen */
+  .hoja:not(.portada):not(.sola) .lado.lamina{height:auto;aspect-ratio:16/9}
+  :root{--letra:1.45rem}
+  body.letra-grande{--letra:1.8rem}
+}
+
+/* portada: una sola lámina horizontal, con el título debajo */
+.hoja.portada{display:flex;flex-direction:column;overflow:hidden}
+.hoja.portada::after{display:none}
+.hoja.portada .lado.lamina{flex:1 1 0;min-height:0;height:auto;aspect-ratio:auto;padding:0}
+.hoja.portada .portada-izq{flex:none;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:.4rem 1.2rem;padding:.7rem 1rem}
+.hoja.portada .cucu{display:none}
+.hoja.portada .gran{font-size:clamp(1.5rem,2.6vw,2.3rem)}
+.hoja.portada .sub{font-size:1.05rem}
+.hoja.portada .abrir{padding:.5rem 1.3rem;font-size:1.1rem}
+
+@media (max-width:820px), (orientation:portrait){
+  .hoja.portada{justify-content:center;background:var(--papel)}
+  .hoja.portada .lado.lamina{flex:none;width:100%;aspect-ratio:1376/768}
+}
+</style>
+</head>
+<body>
+<a class="salto" href="#libro">Ir al libro</a>
+
+<header class="barra">
+  <h1 id="nombre-libro">Alejandro, de Texas a Cantabria</h1>
+  <a id="lnk-bib" href="../" aria-label="Volver a la biblioteca de cuentos">📚 <span class="txt">Biblioteca</span></a>
+  <a id="lnk-ind" href="#indice" aria-label="Ir al índice">☰ <span class="txt">Índice</span></a>
+  <button id="btn-idioma" type="button" lang="en">English</button>
+  <button id="btn-auto" type="button" aria-pressed="false" title="Al pasar la página, se lee en voz alta" aria-label="Léemelo: cada página se lee en voz alta al pasarla">🔊 <span class="txt">Léemelo</span></button>
+  <button id="btn-letra" type="button" aria-pressed="false" title="Cambiar el tamaño de la letra" aria-label="Letra más grande">A+ <span class="txt">Letra</span></button>
+</header>
+
+<main>
+  <button class="flecha" id="ant" type="button" aria-label="Página anterior">‹</button>
+  <div class="libro" id="libro" aria-live="polite"></div>
+  <button class="flecha" id="sig" type="button" aria-label="Página siguiente">›</button>
+</main>
+
+<div class="pie">
+  <span class="tocar"><button id="ant2" type="button" aria-label="Página anterior">‹</button></span>
+  <progress id="avance" max="1" value="0" aria-label="Avance en el libro"></progress>
+  <span id="contador">1 / 1</span>
+  <span class="tocar"><button id="sig2" type="button" aria-label="Página siguiente">›</button></span>
+</div>
+
+<div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Lámina en grande">
+  <img id="visor-img" alt="">
+  <button type="button" id="visor-cerrar" aria-label="Cerrar la lámina">✕</button>
+</div>
+
+<audio id="voz" preload="none"></audio>
+
+<script>
+/* =========================================================
+   CONTENIDO DEL CUENTO
+   Cada hoja tiene un "tipo":
+     portada · portadilla · indice · carta · video · capitulo · pagina · practica · fin
+   Para un cuento nuevo basta con copiar esta carpeta y cambiar LIBRO.
+   ========================================================= */
+const LIBRO = {
+ "titulo": "Alejandro, de Texas a Cantabria",
+ "titulo_en": "Alejandro, from Texas to Cantabria",
+ "autor": "José M. Fernández (Cucu)",
+ "avatar": "images/avatar.png",
+ "narracion": {
+  "es": false,
+  "en": false,
+  "carta": {
+   "es": false,
+   "en": false
+  }
+ },
+ "hojas": [
+  {
+   "tipo": "portada",
+   "img": "images/portada.jpg",
+   "alt": "Un avión blanco vuela sobre el mar al atardecer",
+   "alt_en": "A white airplane flies over the sea at sunset"
+  },
+  {
+   "tipo": "portadilla"
+  },
+  {
+   "tipo": "carta",
+   "img": "images/carta.jpg",
+   "alt": "Por la mañana, en el avión, Alejandro mira asombrado la costa verde de Cantabria; Cucu se la señala",
+   "alt_en": "In the morning, on the plane, Alejandro stares in amazement at the green coast of Cantabria; Cucu points to it",
+   "titulo": "Mi querido Alejandro",
+   "titulo_en": "My dear Alejandro",
+   "parrafos": [
+    "Este cuento lo hice para ti. Aquí estás tú, con tu familia de Houston y tu familia de Cantabria, y con todo lo que te gusta: Blue, el azul, el taekwondo, las rabas de Wela y la piscina con Hugo.",
+    "Tienes mucha suerte: tienes dos casas y en las dos te quieren muchísimo. Habla siempre español con tus abuelos de España y con tu Cucu, que es la lengua de tu familia.",
+    "Sigue siendo valiente y respetuoso, como te enseña el taekwondo. ¡Kihap!",
+    "Con todo mi cariño,"
+   ],
+   "parrafos_en": [
+    "I made this story for you. Here you are, with your family in Houston and your family in Cantabria, and with everything you love: Blue, the color blue, taekwondo, Wela's rabas and the pool with Hugo.",
+    "You are very lucky: you have two homes, and in both of them you are loved so much. Always speak Spanish with your grandparents in Spain and with your Cucu: it is the language of your family.",
+    "Keep being brave and respectful, as taekwondo teaches you. Kihap!",
+    "With all my love,"
+   ],
+   "firma": "Tu bisabuelo, Cucu",
+   "firma_en": "Your great-grandpa, Cucu"
+  },
+  {
+   "tipo": "indice",
+   "img": "images/indice.jpg",
+   "alt": "Cucu se despide desde el taxi; Alejandro, Welo y Wela le dicen adiós desde el jardín",
+   "alt_en": "Cucu waves goodbye from the taxi; Alejandro, Welo and Wela wave back from the garden"
+  },
+  {
+   "tipo": "capitulo",
+   "id": "cap-1",
+   "titulo": "Un día en Houston",
+   "titulo_en": "A Day in Houston",
+   "pista": "cap1",
+   "img": "images/cap1.jpg",
+   "alt": "",
+   "alt_en": ""
+  },
+  {
+   "tipo": "pagina",
+   "pista": "1",
+   "img": "images/1.jpg",
+   "alt": "Alejandro saluda a mamá desde la ventana del autobús escolar; ella, con su uniforme de enfermera, le dice adiós desde la acera",
+   "alt_en": "Alejandro waves to Mom from the school bus window; she waves back from the sidewalk in her nurse scrubs",
+   "texto": "Alejandro vive en Houston, una de las ciudades más grandes de Texas, donde el verano es tan caluroso que el asfalto parece temblar. Cada mañana sale con su mochila azul y se sube al autobús amarillo de la escuela. Desde la ventanilla se despide de mamá, que también sale temprano: es enfermera y cuida a sus pacientes todo el día. —¡Adiós, mamá! ¡Que tengas un buen turno!",
+   "texto_en": "Alejandro lives in Houston, one of the biggest cities in Texas, where summer is so hot that the pavement seems to shimmer. Every morning he heads out with his blue backpack and gets on the yellow school bus. From the window he waves to Mom, who leaves early too: she is a nurse and takes care of her patients all day. \"Bye, Mom! Have a good shift!\""
+  },
+  {
+   "tipo": "pagina",
+   "pista": "2",
+   "img": "images/2.jpg",
+   "alt": "En el salón de clases, Marco le enseña a Alejandro el dibujo de un castillo de bloques",
+   "alt_en": "In the classroom, Marco shows Alejandro a drawing of a block castle",
+   "texto": "Alejandro está en segundo grado, pero lee libros de los grandes y resuelve los problemas de matemáticas antes que nadie. Su mejor amigo es Marco, un niño con gafas que siempre tiene ideas nuevas. En el recreo planean un castillo de bloques gigante. —Si cada torre lleva doce bloques y hacemos cuatro torres, ¿cuántos bloques necesitamos? —pregunta Marco. —¡Cuarenta y ocho! —responde Alejandro sin pensarlo dos veces.",
+   "texto_en": "Alejandro is in second grade, but he reads books for big kids and solves math problems before anyone else. His best friend is Marco, a boy with glasses who always has new ideas. At recess they plan a giant block castle. \"If each tower takes twelve blocks and we build four towers, how many blocks do we need?\" asks Marco. \"Forty-eight!\" Alejandro answers without thinking twice."
+  },
+  {
+   "tipo": "pagina",
+   "pista": "3",
+   "img": "images/3.jpg",
+   "alt": "Alejandro, con su mochila, abraza a Blue, su schnauzer, que salta de alegría",
+   "alt_en": "Alejandro, with his backpack, hugs Blue, his schnauzer, who jumps for joy",
+   "texto": "Por la tarde, cuando el autobús lo deja en la esquina, alguien lo espera detrás de la puerta: Blue, su schnauzer miniatura. Blue tiene el pelo color sal y pimienta, unas cejas tan pobladas que parecen bigotes y una barba de abuelito. Alejandro le enseñó a sentarse y a dar la pata, y Blue se lo agradece con lametazos. Para Alejandro no hay duda: los perros son los mejores amigos del mundo.",
+   "texto_en": "In the afternoon, when the bus drops him off at the corner, someone is waiting behind the door: Blue, his miniature schnauzer. Blue has salt-and-pepper fur, eyebrows so bushy they look like mustaches, and a beard like a grandpa. Alejandro taught him to sit and shake, and Blue thanks him with big licks. For Alejandro there is no doubt: dogs are the best friends in the world."
+  },
+  {
+   "tipo": "pagina",
+   "pista": "4",
+   "img": "images/4.jpg",
+   "alt": "Papá levanta a Alejandro muy alto en la sala; por la ventana se ve su camión rojo y mamá los mira sonriendo",
+   "alt_en": "Dad lifts Alejandro up high in the living room; his red truck is outside the window and Mom watches, smiling",
+   "texto": "Papá es trailero: maneja un camión enorme de dieciocho ruedas que cruza Texas de punta a punta. A veces pasa varios días en la carretera, por eso cada regreso es una fiesta. Esa noche levanta a Alejandro hasta casi tocar el techo. —¡Qué alto eres, papá! —Mido seis pies y tres pulgadas —ríe papá—. Y mamá mide cinco pies y cuatro. ¿Cuánto le saco? Alejandro se queda pensando. ¡Es un buen problema!",
+   "texto_en": "Dad is a trucker: he drives a huge eighteen-wheeler from one end of Texas to the other. Sometimes he spends several days on the road, so every homecoming is a party. That night he lifts Alejandro up until he almost touches the ceiling. \"You're so tall, Dad!\" \"I'm six feet three inches tall,\" Dad laughs. \"And Mom is five feet four. How much taller am I?\" Alejandro starts thinking. It's a good problem!"
+  },
+  {
+   "tipo": "practica",
+   "img": "images/cap1.jpg",
+   "alt": "",
+   "alt_en": "",
+   "titulo": "Problemas de la familia",
+   "titulo_en": "Family Problems",
+   "lista": [
+    "Recuerda: 1 pie = 12 pulgadas. Resuelve:",
+    "Papá mide 6 pies y 3 pulgadas, y mamá, 5 pies y 4 pulgadas. ¿Cuántas pulgadas mide cada uno? ¿Cuántas pulgadas más alto es papá?",
+    "El camión de papá tiene 18 ruedas. Si en el estacionamiento hay 4 camiones iguales, ¿cuántas ruedas hay en total?",
+    "Marco y Alejandro hacen 4 torres de 12 bloques. Si después añaden 2 torres más, ¿cuántos bloques usan ahora?"
+   ],
+   "lista_en": [
+    "Remember: 1 foot = 12 inches. Solve:",
+    "Dad is 6 feet 3 inches tall, and Mom is 5 feet 4 inches. How many inches tall is each one? How many inches taller is Dad?",
+    "Dad's truck has 18 wheels. If there are 4 trucks like it in the parking lot, how many wheels are there in all?",
+    "Marco and Alejandro build 4 towers of 12 blocks. If they add 2 more towers, how many blocks do they use now?"
+   ]
+  },
+  {
+   "tipo": "capitulo",
+   "id": "cap-2",
+   "titulo": "¡Llegó Cucu!",
+   "titulo_en": "Cucu Is Here!",
+   "pista": "cap2",
+   "img": "images/cap2.jpg",
+   "alt": "",
+   "alt_en": ""
+  },
+  {
+   "tipo": "pagina",
+   "pista": "5",
+   "img": "images/5.jpg",
+   "alt": "En la puerta de la casa, Alejandro abraza a Cucu, que llega con su maleta; Blue ladra contento",
+   "alt_en": "At the front door, Alejandro hugs Cucu, who arrives with his suitcase; Blue barks happily",
+   "texto": "Un sábado de junio suena el timbre. Blue ladra como loco y Alejandro corre a abrir. En la puerta, con su maleta, está Cucu, su bisabuelo, que ha viajado desde Chicago. —¡Cucu! —grita Alejandro, y se le cuelga del cuello. Cucu se ríe y le revuelve el pelo: —¡Cuánto has crecido! La última vez que te vi me llegabas por la cintura.",
+   "texto_en": "One Saturday in June, the doorbell rings. Blue barks like crazy and Alejandro runs to open the door. Standing there with his suitcase is Cucu, his great-grandpa, who has traveled all the way from Chicago. \"Cucu!\" Alejandro shouts, and hangs on his neck. Cucu laughs and ruffles his hair. \"You've grown so much! Last time I saw you, you only came up to my waist.\""
+  },
+  {
+   "tipo": "pagina",
+   "pista": "6",
+   "img": "images/6.jpg",
+   "alt": "La familia cena espaguetis y pizza; Alejandro, con salsa en la cara, mira a Cucu con curiosidad",
+   "alt_en": "The family eats spaghetti and pizza; Alejandro, with sauce on his face, looks at Cucu with curiosity",
+   "texto": "Para cenar, mamá prepara la comida favorita de Alejandro: espaguetis con salsa de tomate y, además, una pizza. Mientras enrolla los espaguetis en el tenedor, Alejandro mira a Cucu con curiosidad. Papá y mamá se sonríen como si guardaran un secreto. —Cucu, ¿por qué viniste desde tan lejos? —pregunta Alejandro, con la cara llena de salsa.",
+   "texto_en": "For dinner, Mom makes Alejandro's favorite food: spaghetti with tomato sauce, and a pizza too. As he twirls the spaghetti on his fork, Alejandro looks at Cucu with curiosity. Mom and Dad smile at each other as if they were keeping a secret. \"Cucu, why did you come from so far away?\" Alejandro asks, his face covered in sauce."
+  },
+  {
+   "tipo": "pagina",
+   "pista": "7",
+   "img": "images/7.jpg",
+   "alt": "En la cocina, Alejandro salta de alegría con los brazos arriba; Blue salta también y Cucu se ríe",
+   "alt_en": "In the kitchen, Alejandro jumps for joy with his arms up; Blue jumps too and Cucu laughs",
+   "texto": "Cucu se limpia los lentes con calma, como hace siempre antes de contar algo importante. —Vine a buscarte. Este verano tú y yo cruzamos el océano: ¡te llevo a España, a casa de tus abuelos! Alejandro salta tan alto que casi toca la lámpara. Welo, Wela, la otra abuela, Tito Carlos, su amigo Hugo… ¡los va a ver a todos!",
+   "texto_en": "Cucu calmly cleans his glasses, as he always does before telling something important. \"I came to get you. This summer, you and I are crossing the ocean: I'm taking you to Spain, to your grandparents' house!\" Alejandro jumps so high he almost touches the lamp. Welo, Wela, the other grandma, Tito Carlos, his friend Hugo… he is going to see them all!"
+  },
+  {
+   "tipo": "pagina",
+   "pista": "8",
+   "img": "images/8.jpg",
+   "alt": "De noche, mamá ayuda a Alejandro a hacer la maleta, y Blue se sienta dentro de ella",
+   "alt_en": "At night, Mom helps Alejandro pack, and Blue sits inside the suitcase",
+   "texto": "Esa noche, mamá lo ayuda a hacer la maleta. —En Cantabria el verano no es como aquí —le explica—. Por las mañanas hace fresco y a veces llueve. Así que guardan pantalones cortos, pero también un suéter y un chubasquero. Alejandro añade el traje de baño, su uniforme rojo de taekwondo y sus juguetes de Sonic y de Minecraft. Entonces Blue se mete en la maleta. ¡Él también quiere ir!",
+   "texto_en": "That night, Mom helps him pack. \"Summer in Cantabria isn't like here,\" she explains. \"The mornings are cool, and sometimes it rains.\" So they pack shorts, but also a sweater and a raincoat. Alejandro adds his swimsuit, his red taekwondo uniform and his Sonic and Minecraft toys. Then Blue climbs into the suitcase. He wants to go too!"
+  },
+  {
+   "tipo": "practica",
+   "img": "images/cap2.jpg",
+   "alt": "",
+   "alt_en": "",
+   "titulo": "¿Qué llevo en la maleta?",
+   "titulo_en": "What Goes in My Suitcase?",
+   "lista": [
+    "En Cantabria las mañanas son frescas y a veces llueve. Marca lo que conviene llevar y explica por qué:",
+    "traje de baño",
+    "un suéter ligero",
+    "un chubasquero",
+    "un abrigo de invierno muy grueso",
+    "tu diario y un lápiz"
+   ],
+   "lista_en": [
+    "In Cantabria the mornings are cool, and sometimes it rains. Check what is a good idea to pack and explain why:",
+    "a swimsuit",
+    "a light sweater",
+    "a raincoat",
+    "a very thick winter coat",
+    "your diary and a pencil"
+   ]
+  },
+  {
+   "tipo": "capitulo",
+   "id": "cap-3",
+   "titulo": "El acuario",
+   "titulo_en": "The Aquarium",
+   "pista": "cap3",
+   "img": "images/cap3.jpg",
+   "alt": "",
+   "alt_en": ""
+  },
+  {
+   "tipo": "pagina",
+   "pista": "9",
+   "img": "images/9.jpg",
+   "alt": "En el acuario, Alejandro pone las manos en el cristal; detrás lo miran Cucu, mamá y papá",
+   "alt_en": "At the aquarium, Alejandro puts his hands on the glass; Cucu, Mom and Dad watch behind him",
+   "texto": "Antes del viaje, la familia lleva a Cucu al acuario del centro de Houston. Hay peceras enormes con peces que Alejandro nunca había visto: peces payaso anaranjados, peces globo que se inflan como pelotas y medusas que brillan como lámparas. Alejandro lee los letreros en voz alta para Cucu, que lo escucha muy orgulloso.",
+   "texto_en": "Before the trip, the family takes Cucu to the downtown aquarium in Houston. There are huge tanks with fish Alejandro has never seen before: orange clownfish, pufferfish that blow up like balls, and jellyfish that glow like lamps. Alejandro reads the signs out loud for Cucu, who listens very proudly."
+  },
+  {
+   "tipo": "pagina",
+   "pista": "10",
+   "img": "images/10.jpg",
+   "alt": "Alejandro y Cucu van en el trencito del acuario por un túnel bajo el agua; un tiburón pasa por encima",
+   "alt_en": "Alejandro and Cucu ride the aquarium's little train through an underwater tunnel; a shark swims overhead",
+   "texto": "Luego Cucu y Alejandro se suben al trencito del acuario, que tiene techo de cristal y bancos de madera. De pronto, el tren entra en un túnel por debajo del agua y todo se vuelve azul. ¡Hay tiburones nadando sobre sus cabezas! —Mira, Cucu, tienen los dientes en filas. —Cuando se les cae uno, sale otro detrás —le explica Cucu—. ¡Un tiburón puede tener miles de dientes a lo largo de su vida!",
+   "texto_en": "Then Cucu and Alejandro ride the aquarium's little train, which has a glass roof and wooden benches. Suddenly the train enters a tunnel under the water, and everything turns blue. There are sharks swimming over their heads! \"Look, Cucu, their teeth are in rows.\" \"When one falls out, another one moves up,\" Cucu explains. \"A shark can have thousands of teeth in its lifetime!\""
+  },
+  {
+   "tipo": "pagina",
+   "pista": "11",
+   "img": "images/11.jpg",
+   "alt": "Alejandro abre los brazos como alas, imitando a una raya enorme; papá se ríe a su lado",
+   "alt_en": "Alejandro opens his arms like wings, copying a huge ray; Dad laughs next to him",
+   "texto": "Al salir del túnel ven una raya enorme que mueve las aletas como si volara. —¿Sabías que las rayas son primas de los tiburones? —pregunta papá—. Ninguno de los dos tiene huesos como los nuestros: su esqueleto es de cartílago, lo mismo que tienes en las orejas y en la punta de la nariz. Alejandro se toca la oreja, sorprendido. ¡Es blandita y se dobla!",
+   "texto_en": "Out of the tunnel, they see a huge stingray flapping its fins as if it were flying. \"Did you know that rays are cousins of sharks?\" Dad asks. \"Neither of them has bones like ours: their skeleton is made of cartilage, the same stuff you have in your ears and the tip of your nose.\" Alejandro touches his ear, surprised. It's soft and it bends!"
+  },
+  {
+   "tipo": "pagina",
+   "pista": "12",
+   "img": "images/12.jpg",
+   "alt": "Alejandro señala un pez cirujano azul; papá se agacha para verlo a su altura",
+   "alt_en": "Alejandro points at a blue tang fish; Dad kneels down to look at it from his height",
+   "texto": "—¿Y cuál es tu favorito? —le pregunta mamá. Alejandro no lo duda: señala un pez cirujano de un azul brillantísimo, con la cola amarilla. —Ese, porque el azul es mi color favorito. Cucu le propone un reto: contar todos los peces azules que vean antes de salir. Al final de la visita, Alejandro anuncia el resultado: ¡veintisiete!",
+   "texto_en": "\"And which one is your favorite?\" Mom asks. Alejandro doesn't hesitate: he points to a bright blue tang with a yellow tail. \"That one, because blue is my favorite color.\" Cucu gives him a challenge: count all the blue fish they see before they leave. At the end of the visit, Alejandro announces the result: twenty-seven!"
+  },
+  {
+   "tipo": "practica",
+   "img": "images/cap3.jpg",
+   "alt": "",
+   "alt_en": "",
+   "titulo": "Científicos en el acuario",
+   "titulo_en": "Scientists at the Aquarium",
+   "lista": [
+    "¿De qué está hecho el esqueleto de los tiburones y de las rayas? ¿Dónde tienes tú ese material?",
+    "Alejandro contó 27 peces azules en 3 salas, y en cada sala había la misma cantidad. ¿Cuántos había en cada sala?",
+    "Una pecera tiene 6 filas de 5 peces payaso. ¿Cuántos peces payaso hay?",
+    "Explica con tus palabras por qué a un tiburón nunca le faltan dientes."
+   ],
+   "lista_en": [
+    "What are the skeletons of sharks and rays made of? Where do you have that material?",
+    "Alejandro counted 27 blue fish in 3 rooms, with the same number in each room. How many were in each room?",
+    "A fish tank has 6 rows of 5 clownfish. How many clownfish are there?",
+    "Explain in your own words why a shark never runs out of teeth."
+   ]
+  },
+  {
+   "tipo": "capitulo",
+   "id": "cap-4",
+   "titulo": "¡Kihap!",
+   "titulo_en": "Kihap!",
+   "pista": "cap4",
+   "img": "images/cap4.jpg",
+   "alt": "",
+   "alt_en": ""
+  },
+  {
+   "tipo": "pagina",
+   "pista": "13",
+   "img": "images/13.jpg",
+   "alt": "En la clase de taekwondo, Alejandro se ata el cinturón verde; Cucu lo mira desde un banco",
+   "alt_en": "In taekwondo class, Alejandro ties his green belt; Cucu watches from a bench",
+   "texto": "Los martes y los jueves, Alejandro va a clase de taekwondo. El taekwondo es un arte marcial que nació en Corea; su nombre significa algo así como «el camino del pie y del puño». Alejandro se pone el dobok, su uniforme rojo, y se ata el cinturón verde con un nudo firme. Hoy tiene un público especial: Cucu está sentado en un banco, junto a la pared.",
+   "texto_en": "On Tuesdays and Thursdays, Alejandro goes to taekwondo class. Taekwondo is a martial art that was born in Korea; its name means something like \"the way of the foot and the fist.\" Alejandro puts on his dobok, his red uniform, and ties his green belt with a firm knot. Today he has a special audience: Cucu is sitting on a bench by the wall."
+  },
+  {
+   "tipo": "pagina",
+   "pista": "14",
+   "img": "images/14.jpg",
+   "alt": "Los niños de la clase hacen una reverencia al maestro",
+   "alt_en": "The children in the class bow to the master",
+   "texto": "Antes de empezar, todos se ponen en fila y saludan al maestro con una reverencia. —En el taekwondo, el respeto va primero —repite el maestro—: respeto a los compañeros, a los mayores y a uno mismo. Después calientan con saltos, estiramientos y veinte abdominales. Alejandro cuenta en coreano: hana, dul, set, net… ¡Cucu no entiende nada, pero aplaude igual!",
+   "texto_en": "Before starting, everyone lines up and greets the master with a bow. \"In taekwondo, respect comes first,\" the master repeats, \"respect for your classmates, for your elders, and for yourself.\" Then they warm up with jumps, stretches and twenty sit-ups. Alejandro counts in Korean: hana, dul, set, net… Cucu doesn't understand a word, but he claps anyway!"
+  },
+  {
+   "tipo": "pagina",
+   "pista": "15",
+   "img": "images/15.jpg",
+   "alt": "Alejandro da una patada controlada a la almohadilla que sostiene el maestro",
+   "alt_en": "Alejandro does a controlled kick at the pad the master is holding",
+   "texto": "Luego llega lo más emocionante: las patadas. Alejandro toma aire, se concentra y lanza una patada frontal contra la almohadilla del maestro. —¡Kihap! —grita con todas sus fuerzas. El kihap es un grito que ayuda a sacar la energía y a sentirse valiente. La almohadilla rebota y el maestro sonríe: —Muy buena técnica, Alejandro.",
+   "texto_en": "Then comes the most exciting part: the kicks. Alejandro takes a breath, focuses, and does a front kick against the master's pad. \"Kihap!\" he shouts with all his strength. The kihap is a shout that helps release energy and feel brave. The pad bounces, and the master smiles. \"Very good technique, Alejandro.\""
+  },
+  {
+   "tipo": "pagina",
+   "pista": "16",
+   "img": "images/16.jpg",
+   "alt": "El maestro choca la mano con Alejandro y Cucu aplaude orgulloso",
+   "alt_en": "The master gives Alejandro a high five and Cucu claps proudly",
+   "texto": "Al terminar la clase, el maestro le da una noticia: si sigue practicando, pronto podrá presentar el examen para el siguiente cinturón. Le choca la mano y le recuerda los valores del taekwondo: cortesía, honestidad, perseverancia, autocontrol y valor. Cucu se levanta del banco y aplaude más fuerte que nadie. —Ese es mi biznieto —les dice a todos.",
+   "texto_en": "At the end of class, the master has news for him: if he keeps practicing, he will soon be able to test for the next belt. He gives him a high five and reminds him of the values of taekwondo: courtesy, honesty, perseverance, self-control and courage. Cucu stands up from the bench and claps louder than anyone. \"That's my great-grandson,\" he tells everyone."
+  },
+  {
+   "tipo": "practica",
+   "img": "images/cap4.jpg",
+   "alt": "",
+   "alt_en": "",
+   "titulo": "Matemáticas en el dojang",
+   "titulo_en": "Math in the Dojang",
+   "lista": [
+    "La clase empieza a las 4:30 y dura 45 minutos. ¿A qué hora termina?",
+    "Alejandro hace 20 abdominales en cada clase y va 2 veces por semana. ¿Cuántas hace en 4 semanas?",
+    "Une los números coreanos: hana, dul, set, net → 1, 2, 3, 4.",
+    "¿Cuál de los cinco valores del taekwondo practicaste hoy? Cuenta cómo."
+   ],
+   "lista_en": [
+    "Class starts at 4:30 and lasts 45 minutes. What time does it end?",
+    "Alejandro does 20 sit-ups in each class and goes twice a week. How many does he do in 4 weeks?",
+    "Match the Korean numbers: hana, dul, set, net → 1, 2, 3, 4.",
+    "Which of the five values of taekwondo did you practice today? Tell how."
+   ]
+  },
+  {
+   "tipo": "capitulo",
+   "id": "cap-5",
+   "titulo": "¡Rumbo a España!",
+   "titulo_en": "Off to Spain!",
+   "pista": "cap5",
+   "img": "images/cap5.jpg",
+   "alt": "",
+   "alt_en": ""
+  },
+  {
+   "tipo": "pagina",
+   "pista": "17",
+   "img": "images/17.jpg",
+   "alt": "En el aeropuerto, Alejandro abraza a mamá y a papá, que tiene a Blue en brazos; Cucu espera con las maletas",
+   "alt_en": "At the airport, Alejandro hugs Mom and Dad, who is holding Blue; Cucu waits with the suitcases",
+   "texto": "Por fin llega el día del viaje. En el aeropuerto, Alejandro abraza a mamá durante un largo rato, y después a papá, que tiene a Blue en brazos. —Cuida mucho a Blue —le pide a papá. —Y tú cuida a Cucu —le contesta papá, guiñándole un ojo—. Y llámanos todos los domingos. Alejandro lo promete y le da a Blue un beso en la barba.",
+   "texto_en": "At last, the day of the trip arrives. At the airport, Alejandro hugs Mom for a long time, and then Dad, who is holding Blue in his arms. \"Take good care of Blue,\" he asks Dad. \"And you take care of Cucu,\" Dad answers with a wink. \"And call us every Sunday.\" Alejandro promises, and gives Blue a kiss on his beard."
+  },
+  {
+   "tipo": "pagina",
+   "pista": "18",
+   "img": "images/18.jpg",
+   "alt": "De noche, en el avión, Alejandro duerme apoyado en el hombro de Cucu",
+   "alt_en": "At night, on the plane, Alejandro sleeps on Cucu's shoulder",
+   "texto": "El avión despega por la tarde y cruza el océano Atlántico durante toda la noche. Cucu le enseña el mapa en la pantalla: un avioncito avanza muy despacio sobre un mar enorme. —Son unas nueve horas de vuelo —dice Cucu—. Y cuando lleguemos, en España serán siete horas más que en Houston. Alejandro intenta hacer la cuenta, pero se queda dormido en el hombro de Cucu.",
+   "texto_en": "The plane takes off in the afternoon and crosses the Atlantic Ocean all night long. Cucu shows him the map on the screen: a tiny plane moves very slowly over a huge sea. \"It's about nine hours of flying,\" says Cucu. \"And when we land, it will be seven hours later in Spain than in Houston.\" Alejandro tries to do the math, but falls asleep on Cucu's shoulder."
+  },
+  {
+   "tipo": "pagina",
+   "pista": "19",
+   "img": "images/19.jpg",
+   "alt": "Por la mañana, en el avión, Alejandro mira asombrado la costa verde de Cantabria; Cucu se la señala",
+   "alt_en": "In the morning, on the plane, Alejandro stares in amazement at the green coast of Cantabria; Cucu points to it",
+   "texto": "Por la mañana aterrizan en Madrid, la capital de España, y allí cambian a un avión más pequeño. Una hora después, Alejandro pega la nariz a la ventanilla. Abajo, Cantabria se ve verde, verdísima, con montañas altas, praderas con vacas y, al lado, el mar Cantábrico. —Aquí llueve bastante —le explica Cucu—, por eso todo está tan verde.",
+   "texto_en": "In the morning they land in Madrid, the capital of Spain, and change to a smaller plane. An hour later, Alejandro presses his nose against the window. Down below, Cantabria looks green, so green, with tall mountains, meadows with cows, and, right beside them, the Cantabrian Sea. \"It rains quite a lot here,\" Cucu explains, \"that's why everything is so green.\""
+  },
+  {
+   "tipo": "pagina",
+   "pista": "20",
+   "img": "images/20.jpg",
+   "alt": "En el aeropuerto de Santander, Alejandro corre a los brazos de Wela; Welo y Cucu los miran",
+   "alt_en": "At the Santander airport, Alejandro runs into Wela's arms; Welo and Cucu watch",
+   "texto": "En el aeropuerto de Santander, detrás de la puerta de llegadas, dos personas agitan los brazos: ¡Welo y Wela! Alejandro suelta la maleta y corre hacia ellos. —¡Mi niño, qué grande estás! —dice Wela, llenándolo de besos. Welo lo mide contra su pecho: —El año pasado me llegabas aquí. ¡Has crecido por lo menos cinco centímetros!",
+   "texto_en": "At the Santander airport, behind the arrivals door, two people wave their arms: Welo and Wela! Alejandro drops his suitcase and runs to them. \"My boy, how big you are!\" says Wela, covering him with kisses. Welo measures him against his chest. \"Last year you came up to here. You've grown at least five centimeters!\""
+  },
+  {
+   "tipo": "practica",
+   "img": "images/cap5.jpg",
+   "alt": "",
+   "alt_en": "",
+   "titulo": "Husos horarios",
+   "titulo_en": "Time Zones",
+   "lista": [
+    "En verano, España va 7 horas por delante de Houston. Si en Houston son las 3:00 de la tarde, ¿qué hora es en España?",
+    "El avión sale de Houston a las 4:00 de la tarde y vuela 9 horas. ¿Qué hora es en Houston al aterrizar? ¿Y en España?",
+    "Welo dice que Alejandro creció 5 centímetros. Una pulgada mide unos 2.5 cm. ¿Cuántas pulgadas creció, más o menos?",
+    "Busca en un mapa Houston, Madrid y Santander, y traza el viaje."
+   ],
+   "lista_en": [
+    "In summer, Spain is 7 hours ahead of Houston. If it is 3:00 p.m. in Houston, what time is it in Spain?",
+    "The plane leaves Houston at 4:00 p.m. and flies for 9 hours. What time is it in Houston when it lands? And in Spain?",
+    "Welo says Alejandro grew 5 centimeters. One inch is about 2.5 cm. About how many inches did he grow?",
+    "Find Houston, Madrid and Santander on a map and trace the trip."
+   ]
+  },
+  {
+   "tipo": "capitulo",
+   "id": "cap-6",
+   "titulo": "La casa de los abuelos",
+   "titulo_en": "Grandma and Grandpa's House",
+   "pista": "cap6",
+   "img": "images/cap6.jpg",
+   "alt": "",
+   "alt_en": ""
+  },
+  {
+   "tipo": "pagina",
+   "pista": "21",
+   "img": "images/21.jpg",
+   "alt": "Alejandro corre por el césped de la casa de los abuelos; Welo lleva la maleta",
+   "alt_en": "Alejandro runs across the lawn of his grandparents' house; Welo carries the suitcase",
+   "texto": "La casa de los abuelos está en Cabezón de la Sal, un pueblo rodeado de montañas. Es blanca, con esquinas de piedra y un techo de tejas naranjas. El jardín es tan grande que Alejandro puede correr de un extremo al otro hasta quedarse sin aire. Hay árboles frutales, un seto alto y un limonero cargado de limones. —¡Este jardín es más grande que un campo de fútbol! —exagera Alejandro, y Welo se ríe.",
+   "texto_en": "Grandma and Grandpa's house is in Cabezón de la Sal, a town surrounded by mountains. It's white, with stone corners and an orange tile roof. The garden is so big that Alejandro can run from one end to the other until he's out of breath. There are fruit trees, a tall hedge and a lemon tree full of lemons. \"This garden is bigger than a soccer field!\" Alejandro exaggerates, and Welo laughs."
+  },
+  {
+   "tipo": "pagina",
+   "pista": "22",
+   "img": "images/22.jpg",
+   "alt": "En la sala, la otra abuela, Amparo, le da un beso en la mejilla a Alejandro",
+   "alt_en": "In the living room, the other grandma, Amparo, kisses Alejandro on the cheek",
+   "texto": "Dentro, sentada en el sofá azul, lo espera la otra abuela, Amparo, la mamá de Wela. Tiene noventa años, el pelo corto, unos lentes finos y una voz muy suave. —Ven aquí, que te dé un beso —le dice, y le toma la cara entre las manos. Alejandro hace la cuenta: noventa años es casi trece veces su edad. ¡La otra abuela ha visto muchísimas cosas!",
+   "texto_en": "Inside, sitting on the blue sofa, the other grandma, Amparo, Wela's mother, is waiting for him. She is ninety years old, with short hair, thin glasses and a very soft voice. \"Come here, let me give you a kiss,\" she says, holding his face in her hands. Alejandro does the math: ninety years is almost thirteen times his age. The other grandma has seen so many things!"
+  },
+  {
+   "tipo": "pagina",
+   "pista": "23",
+   "img": "images/23.jpg",
+   "alt": "Wela sirve un plato de rabas y Alejandro se come una; en la mesa están Welo, Cucu y Amparo",
+   "alt_en": "Wela serves a plate of rabas and Alejandro eats one; Welo, Cucu and Amparo are at the table",
+   "texto": "A la hora de comer, Wela trae a la mesa su especialidad: ¡rabas! Son tiras de calamar rebozadas y fritas, doraditas y crujientes, que en Cantabria se comen con un chorrito de limón. —¿Sabías que el calamar tiene tres corazones? —pregunta Welo. Alejandro abre mucho los ojos y se come otra raba. —Entonces, ¡estas rabas tienen mucho corazón!",
+   "texto_en": "At lunchtime, Wela brings her specialty to the table: rabas! They are strips of squid, battered and fried, golden and crunchy, which people in Cantabria eat with a squeeze of lemon. \"Did you know a squid has three hearts?\" asks Welo. Alejandro opens his eyes wide and eats another one. \"Then these rabas have a lot of heart!\""
+  },
+  {
+   "tipo": "pagina",
+   "pista": "24",
+   "img": "images/24.jpg",
+   "alt": "Cucu se despide desde el taxi; Alejandro, Welo y Wela le dicen adiós desde el jardín",
+   "alt_en": "Cucu waves goodbye from the taxi; Alejandro, Welo and Wela wave back from the garden",
+   "texto": "Al día siguiente, Cucu tiene que regresar a Chicago. Antes de subir al taxi, se agacha para hablarle a Alejandro: —Pórtate bien, ayuda a tus abuelos y habla mucho español con ellos. Y apúntalo todo, que luego quiero que me lo cuentes. Alejandro le promete escribir un diario del verano y agita la mano hasta que el taxi desaparece en la curva.",
+   "texto_en": "The next day, Cucu has to go back to Chicago. Before getting into the taxi, he bends down to talk to Alejandro. \"Behave, help your grandparents and speak lots of Spanish with them. And write everything down, because later I want you to tell me all about it.\" Alejandro promises to keep a summer diary, and waves until the taxi disappears around the bend."
+  },
+  {
+   "tipo": "practica",
+   "img": "images/cap6.jpg",
+   "alt": "",
+   "alt_en": "",
+   "titulo": "Cuentas en casa de los abuelos",
+   "titulo_en": "Math at Grandma and Grandpa's",
+   "lista": [
+    "La otra abuela tiene 90 años y Alejandro 7. ¿Cuántos años más tiene ella?",
+    "Un calamar tiene 3 corazones. ¿Cuántos corazones tienen 6 calamares?",
+    "Wela sirve 36 rabas y las reparte por igual entre 4 personas. ¿Cuántas le tocan a cada una?",
+    "Escribe en tu diario tres palabras que solo se usan en tu familia y qué significan."
+   ],
+   "lista_en": [
+    "The other grandma is 90 years old and Alejandro is 7. How many years older is she?",
+    "A squid has 3 hearts. How many hearts do 6 squid have?",
+    "Wela serves 36 rabas and shares them equally among 4 people. How many does each person get?",
+    "Write in your diary three words that only your family uses and what they mean."
+   ]
+  },
+  {
+   "tipo": "capitulo",
+   "id": "cap-7",
+   "titulo": "En tren con Welo",
+   "titulo_en": "On the Train with Welo",
+   "pista": "cap7",
+   "img": "images/cap7.jpg",
+   "alt": "",
+   "alt_en": ""
+  },
+  {
+   "tipo": "pagina",
+   "pista": "25",
+   "img": "images/25.jpg",
+   "alt": "Welo y Alejandro caminan de la mano por el andén de la estación de Cabezón de la Sal",
+   "alt_en": "Welo and Alejandro walk hand in hand along the platform of the Cabezón de la Sal station",
+   "texto": "Welo trabajó muchos años en los ferrocarriles, y para él los trenes no tienen secretos. Una mañana lleva a Alejandro a la estación de Cabezón de la Sal, un edificio antiguo color melocotón con ventanas en arco. Lo que más le gusta a Alejandro es el tejadillo del andén: lo sostienen columnas rojas de hierro, adornadas con espirales y flores de metal.",
+   "texto_en": "Welo worked on the railways for many years, and trains have no secrets for him. One morning he takes Alejandro to the Cabezón de la Sal station, an old peach-colored building with arched windows. What Alejandro likes best is the platform roof: it is held up by red iron columns decorated with metal swirls and flowers."
+  },
+  {
+   "tipo": "pagina",
+   "pista": "26",
+   "img": "images/26.jpg",
+   "alt": "Desde detrás de la línea amarilla, Welo le enseña a Alejandro la distancia entre los rieles",
+   "alt_en": "From behind the yellow line, Welo shows Alejandro the distance between the rails",
+   "texto": "—Este tren es de vía estrecha —le explica Welo, señalando los rieles desde detrás de la línea amarilla—. Entre un riel y el otro hay un metro. En otras vías de España hay más espacio. Con los rieles más juntos, el tren puede tomar curvas más cerradas entre las montañas. Alejandro abre los brazos para medir un metro: ¡es casi tan largo como él es alto!",
+   "texto_en": "\"This is a narrow-gauge train,\" Welo explains, pointing at the rails from behind the yellow line. \"There is one meter between one rail and the other. Other tracks in Spain are wider. With the rails closer together, the train can take tighter curves between the mountains.\" Alejandro opens his arms to measure a meter: it's almost as long as he is tall!"
+  },
+  {
+   "tipo": "pagina",
+   "pista": "27",
+   "img": "images/27.jpg",
+   "alt": "En el tren, Alejandro mira por la ventanilla los prados con vacas; Welo va sentado a su lado",
+   "alt_en": "On the train, Alejandro looks out the window at meadows with cows; Welo sits next to him",
+   "texto": "Por fin, el tren llega pitando y se detiene en el andén. Alejandro se sienta junto a la ventanilla. Durante cerca de una hora ven pasar praderas verdes, vacas que levantan la cabeza, ríos, puentes y pueblos de casas blancas con tejados naranjas. Welo le va diciendo los nombres de las estaciones, y Alejandro los apunta en su diario.",
+   "texto_en": "At last, the train pulls in, whistling, and stops at the platform. Alejandro sits by the window. For about an hour they watch green meadows go by, cows lifting their heads, rivers, bridges and villages of white houses with orange roofs. Welo tells him the names of the stations, and Alejandro writes them down in his diary."
+  },
+  {
+   "tipo": "pagina",
+   "pista": "28",
+   "img": "images/28.jpg",
+   "alt": "Junto a la bahía de Santander, Alejandro sostiene un helado enorme y Welo se ríe",
+   "alt_en": "By the bay of Santander, Alejandro holds a huge ice cream and Welo laughs",
+   "texto": "En Santander pasean junto a la bahía, donde los veleros se mecen sobre el agua y las gaviotas chillan sin parar. Welo le compra un helado enorme de chocolate y vainilla. Alejandro lo prueba y cierra los ojos: —¡Este es el mejor helado del mundo! —Eso dices todos los veranos —se ríe Welo, limpiándole la nariz con una servilleta.",
+   "texto_en": "In Santander they walk along the bay, where sailboats rock on the water and seagulls screech nonstop. Welo buys him a huge chocolate and vanilla ice cream. Alejandro tastes it and closes his eyes. \"This is the best ice cream in the world!\" \"You say that every summer,\" Welo laughs, wiping his nose with a napkin."
+  },
+  {
+   "tipo": "practica",
+   "img": "images/cap7.jpg",
+   "alt": "",
+   "alt_en": "",
+   "titulo": "El horario del tren",
+   "titulo_en": "The Train Schedule",
+   "lista": [
+    "Un metro tiene 100 centímetros. ¿Cuántos centímetros hay entre los rieles de la vía estrecha?",
+    "El tren sale de Cabezón de la Sal a las 10:15 y llega a Santander a las 11:10. ¿Cuántos minutos dura el viaje?",
+    "Si el tren de regreso sale a las 5:30 de la tarde y tarda lo mismo, ¿a qué hora llegan a casa?",
+    "¿Por qué la vía estrecha ayuda al tren en las montañas?"
+   ],
+   "lista_en": [
+    "One meter has 100 centimeters. How many centimeters are there between the rails of the narrow-gauge track?",
+    "The train leaves Cabezón de la Sal at 10:15 and arrives in Santander at 11:10. How many minutes does the trip take?",
+    "If the train back leaves at 5:30 p.m. and takes the same time, what time do they get home?",
+    "Why does the narrow-gauge track help the train in the mountains?"
+   ]
+  },
+  {
+   "tipo": "capitulo",
+   "id": "cap-8",
+   "titulo": "Santillana del Mar",
+   "titulo_en": "Santillana del Mar",
+   "pista": "cap8",
+   "img": "images/cap8.jpg",
+   "alt": "",
+   "alt_en": ""
+  },
+  {
+   "tipo": "pagina",
+   "pista": "29",
+   "img": "images/29.jpg",
+   "alt": "Tito Carlos revisa los cinturones de Alejandro y Hugo, sentados en sus sillitas del coche",
+   "alt_en": "Tito Carlos checks the seatbelts of Alejandro and Hugo, sitting in their car booster seats",
+   "texto": "Un domingo, Tito Carlos, el hermano de mamá, pasa a buscar a Alejandro en su coche. En el asiento de atrás ya está Hugo, su mejor amigo en España. Hugo es bastante más bajito: le llega a Alejandro por la barbilla. Tiene el pelo oscuro y se ríe de todo. —¡Hoy nos vamos de excursión! —anuncia Tito Carlos—. Primero, a un pueblo de hace muchos siglos.",
+   "texto_en": "One Sunday, Tito Carlos, Mom's brother, picks Alejandro up in his car. In the back seat is Hugo, his best friend in Spain. Hugo is quite a bit shorter: he only comes up to Alejandro's chin. He has dark hair and laughs at everything. \"Today we're going on a trip!\" Tito Carlos announces. \"First, to a town from many centuries ago.\""
+  },
+  {
+   "tipo": "pagina",
+   "pista": "30",
+   "img": "images/30.jpg",
+   "alt": "Alejandro, Hugo y Tito Carlos suben por una calle empedrada de Santillana del Mar",
+   "alt_en": "Alejandro, Hugo and Tito Carlos walk up a cobblestone street in Santillana del Mar",
+   "texto": "Llegan a Santillana del Mar, un pueblo que parece sacado de un cuento: calles empedradas, casas de piedra con escudos tallados en la fachada y balcones de madera llenos de geranios rojos. Tito Carlos les cuenta que muchas de esas casas tienen más de quinientos años. —¡Son más viejas que los Estados Unidos! —dice Alejandro, impresionado. —Mucho más —confirma su tío.",
+   "texto_en": "They arrive in Santillana del Mar, a town that looks like it came out of a storybook: cobblestone streets, stone houses with coats of arms carved on the front, and wooden balconies full of red geraniums. Tito Carlos tells them that many of those houses are more than five hundred years old. \"They're older than the United States!\" says Alejandro, amazed. \"Much older,\" his uncle confirms."
+  },
+  {
+   "tipo": "pagina",
+   "pista": "31",
+   "img": "images/31.jpg",
+   "alt": "En la plaza, Tito Carlos cuenta con los dedos y los niños se ríen",
+   "alt_en": "In the square, Tito Carlos counts on his fingers and the boys laugh",
+   "texto": "—A Santillana la llaman «el pueblo de las tres mentiras» —cuenta Tito Carlos—: ni es santa, ni es llana, ni tiene mar. Los niños se ríen, porque es verdad: las calles suben y bajan, y el mar queda a unos kilómetros. —Entonces, ¿por qué se llama así? —pregunta Hugo. —Por santa Juliana. Con los siglos, «Santa Juliana» se fue gastando hasta quedar en «Santillana».",
+   "texto_en": "\"People call Santillana 'the town of the three lies,'\" says Tito Carlos. \"It isn't holy, it isn't flat, and it has no sea.\" The boys laugh, because it's true: the streets go up and down, and the sea is a few kilometers away. \"Then why is it called that?\" asks Hugo. \"Because of Saint Juliana. Over the centuries, 'Santa Juliana' wore down until it became 'Santillana.'\""
+  },
+  {
+   "tipo": "pagina",
+   "pista": "32",
+   "img": "images/32.jpg",
+   "alt": "Alejandro y Hugo meriendan leche con bizcocho y los dos tienen bigote de leche",
+   "alt_en": "Alejandro and Hugo have milk and sponge cake, and both have milk mustaches",
+   "texto": "Para merendar, se sientan en una mesita en la calle y Tito Carlos pide la merienda típica del pueblo: un vaso de leche fresca con un buen trozo de bizcocho. Los dos niños beben al mismo tiempo y, al bajar los vasos, ¡los dos tienen bigote blanco! Tito Carlos les saca una foto. —Esta va directa para tu mamá —le dice a Alejandro.",
+   "texto_en": "For their snack, they sit at a little table on the street, and Tito Carlos orders the town's traditional snack: a glass of fresh milk with a big piece of sponge cake. The two boys drink at the same time and, when they put their glasses down, they both have white mustaches! Tito Carlos takes a picture. \"This one goes straight to your mom,\" he tells Alejandro."
+  },
+  {
+   "tipo": "practica",
+   "img": "images/cap8.jpg",
+   "alt": "",
+   "alt_en": "",
+   "titulo": "¿Verdad o mentira?",
+   "titulo_en": "True or False?",
+   "lista": [
+    "Escribe V o M y corrige las mentiras:",
+    "Santillana del Mar está junto al mar.",
+    "El nombre Santillana viene de santa Juliana.",
+    "Los Estados Unidos se fundaron en 1776. En 2026, ¿cuántos años cumplen? ¿Son más viejas o más nuevas las casas de 500 años?",
+    "Inventa tres «mentiras» divertidas sobre el nombre de tu ciudad."
+   ],
+   "lista_en": [
+    "Write T or F, and correct the false ones:",
+    "Santillana del Mar is next to the sea.",
+    "The name Santillana comes from Saint Juliana.",
+    "The United States was founded in 1776. How old is it in 2026? Are the 500-year-old houses older or newer?",
+    "Make up three funny \"lies\" about the name of your city."
+   ]
+  },
+  {
+   "tipo": "capitulo",
+   "id": "cap-9",
+   "titulo": "La cueva de Altamira",
+   "titulo_en": "The Cave of Altamira",
+   "pista": "cap9",
+   "img": "images/cap9.jpg",
+   "alt": "",
+   "alt_en": ""
+  },
+  {
+   "tipo": "pagina",
+   "pista": "33",
+   "img": "images/33.jpg",
+   "alt": "Tito Carlos y los niños entran de la mano en la cueva, en la penumbra",
+   "alt_en": "Tito Carlos and the boys walk hand in hand into the dim cave",
+   "texto": "Muy cerca de Santillana está el Museo de Altamira. La cueva verdadera está cerrada para protegerla: el aire y la humedad que llevan los visitantes podrían dañar las pinturas. Por eso construyeron al lado una copia exacta, la Neocueva, con las mismas rocas, las mismas grietas y las mismas pinturas. Los niños entran despacito, en la penumbra.",
+   "texto_en": "Very close to Santillana is the Altamira Museum. The real cave is closed to protect it: the air and moisture that visitors bring in could damage the paintings. That's why they built an exact copy next to it, the Neocave, with the same rocks, the same cracks and the same paintings. The boys walk in slowly, in the dim light."
+  },
+  {
+   "tipo": "pagina",
+   "pista": "34",
+   "img": "images/34.jpg",
+   "alt": "Alejandro y Hugo miran asombrados el techo de la cueva, cubierto de bisontes pintados",
+   "alt_en": "Alejandro and Hugo look up in amazement at the cave ceiling covered with painted bison",
+   "texto": "Alejandro mira hacia arriba y se queda sin palabras. El techo está cubierto de bisontes rojos y negros, y también hay un caballo y una cierva enorme. Los pintores aprovecharon los bultos de la roca para darles volumen a los animales. —¡Parece que se mueven! —susurra Hugo. —Es por la forma de la roca —explica el guía—. Así parecen más reales.",
+   "texto_en": "Alejandro looks up and is left speechless. The ceiling is covered with red and black bison, and there is also a horse and a huge deer. The painters used the bumps in the rock to give the animals shape. \"They look like they're moving!\" Hugo whispers. \"It's because of the shape of the rock,\" the guide explains. \"That makes them look more real.\""
+  },
+  {
+   "tipo": "pagina",
+   "pista": "35",
+   "img": "images/35.jpg",
+   "alt": "Los niños imaginan, en una nube dorada, a un pintor prehistórico pintando un bisonte",
+   "alt_en": "In a golden cloud, the boys imagine a prehistoric painter painting a bison",
+   "texto": "—¿Saben quién descubrió estas pinturas? —pregunta Tito Carlos—. Una niña de unos ocho años, María. En 1879 acompañaba a su papá, que buscaba herramientas antiguas en el suelo de la cueva. Ella miró hacia arriba y gritó: «¡Papá, mira, bueyes!». Las pintaron personas que vivieron aquí hace más de catorce mil años, con tierra roja y carbón, a la luz del fuego.",
+   "texto_en": "\"Do you know who discovered these paintings?\" asks Tito Carlos. \"A girl about eight years old, named María. In 1879 she was with her dad, who was looking for ancient tools on the floor of the cave. She looked up and shouted, 'Look, Papa, oxen!'\" They were painted by people who lived here more than fourteen thousand years ago, with red earth and charcoal, by firelight."
+  },
+  {
+   "tipo": "pagina",
+   "pista": "36",
+   "img": "images/36.jpg",
+   "alt": "Hugo enseña su bisonte rojo y Alejandro, su bisonte azul; Tito Carlos sonríe",
+   "alt_en": "Hugo shows his red bison and Alejandro his blue bison; Tito Carlos smiles",
+   "texto": "En el taller del museo, los niños prueban a pintar como en la prehistoria: con pigmento rojo, carbón y los dedos. Hugo pinta un bisonte rojo, igualito a los de la cueva. Alejandro pinta uno con la joroba grande y los cuernos curvos… ¡pero de color azul! —En la prehistoria no había pintura azul —se ríe Tito Carlos. —Pues este es un bisonte de Houston —responde Alejandro.",
+   "texto_en": "In the museum workshop, the boys try painting like in prehistoric times: with red pigment, charcoal and their fingers. Hugo paints a red bison, just like the ones in the cave. Alejandro paints one with a big hump and curved horns… but it's blue! \"There was no blue paint in prehistoric times,\" Tito Carlos laughs. \"Well, this is a Houston bison,\" Alejandro answers."
+  },
+  {
+   "tipo": "practica",
+   "img": "images/cap9.jpg",
+   "alt": "",
+   "alt_en": "",
+   "titulo": "Detectives de Altamira",
+   "titulo_en": "Altamira Detectives",
+   "lista": [
+    "María descubrió las pinturas en 1879. ¿Cuántos años han pasado hasta 2026?",
+    "¿Por qué los pintores aprovecharon los bultos de la roca?",
+    "¿Por qué cerraron la cueva verdadera e hicieron una copia?",
+    "Pinta tu animal favorito solo con rojo y negro, como en Altamira."
+   ],
+   "lista_en": [
+    "María discovered the paintings in 1879. How many years have passed until 2026?",
+    "Why did the painters use the bumps in the rock?",
+    "Why did they close the real cave and make a copy?",
+    "Paint your favorite animal using only red and black, like in Altamira."
+   ]
+  },
+  {
+   "tipo": "capitulo",
+   "id": "cap-10",
+   "titulo": "El poblado cántabro",
+   "titulo_en": "The Cantabrian Village",
+   "pista": "cap10",
+   "img": "images/cap10.jpg",
+   "alt": "",
+   "alt_en": ""
+  },
+  {
+   "tipo": "pagina",
+   "pista": "37",
+   "img": "images/37.jpg",
+   "alt": "Welo y Alejandro suben por un camino hacia las chozas redondas del poblado cántabro",
+   "alt_en": "Welo and Alejandro walk up a path toward the round huts of the Cantabrian village",
+   "texto": "Otra mañana, Welo lleva a Alejandro al poblado cántabro, un museo al aire libre en lo alto de una colina de Cabezón de la Sal. Para llegar hay que subir un camino empinado. Welo va despacio y Alejandro corre delante, pero lo espera en cada curva. Desde arriba se ve todo el pueblo, el río Saja y las montañas.",
+   "texto_en": "Another morning, Welo takes Alejandro to the Cantabrian village, an open-air museum on top of a hill in Cabezón de la Sal. To get there, you have to climb a steep path. Welo goes slowly and Alejandro runs ahead, but he waits for him at every bend. From the top you can see the whole town, the Saja River and the mountains."
+  },
+  {
+   "tipo": "pagina",
+   "pista": "38",
+   "img": "images/38.jpg",
+   "alt": "Alejandro se asoma a la puerta de una choza de piedra; Welo le explica",
+   "alt_en": "Alejandro peeks into the doorway of a stone hut; Welo explains",
+   "texto": "Arriba hay varias chozas redondas, con paredes de piedra y techos de paja en forma de cono. —Así vivían los antiguos cántabros, hace más de dos mil años —le cuenta Welo—. Cocinaban en una hoguera en el centro de la choza, criaban animales y cultivaban la tierra. Eran tan valientes que resistieron durante años al ejército de Roma, el más poderoso de su época.",
+   "texto_en": "At the top there are several round huts with stone walls and cone-shaped straw roofs. \"This is how the ancient Cantabrians lived, more than two thousand years ago,\" Welo tells him. \"They cooked over a fire in the middle of the hut, raised animals and farmed the land. They were so brave that they held out for years against the army of Rome, the most powerful army of its time.\""
+  },
+  {
+   "tipo": "pagina",
+   "pista": "39",
+   "img": "images/39.jpg",
+   "alt": "Alejandro se esconde en broma detrás de Welo, junto a la estatua de piedra del ojáncano",
+   "alt_en": "Alejandro playfully hides behind Welo, next to the stone statue of the ojáncano",
+   "texto": "En el parque también hay estatuas de seres de las leyendas de Cantabria: las anjanas, unas hadas buenas que ayudan a los caminantes perdidos, y el ojáncano, un gigante de un solo ojo con una barba larguísima. Alejandro se esconde detrás de Welo, medio en broma. —Tranquilo —se ríe Welo—, que este es de piedra. Y en las leyendas, las anjanas siempre le ganan.",
+   "texto_en": "In the park there are also statues of creatures from the legends of Cantabria: the anjanas, kind fairies who help lost travelers, and the ojáncano, a one-eyed giant with a very long beard. Alejandro hides behind Welo, half joking. \"Don't worry,\" Welo laughs, \"this one is made of stone. And in the legends, the anjanas always beat him.\""
+  },
+  {
+   "tipo": "pagina",
+   "pista": "40",
+   "img": "images/40.jpg",
+   "alt": "Sentados en un muro bajo, Welo y Alejandro miran el pueblo de Cabezón de la Sal",
+   "alt_en": "Sitting on a low wall, Welo and Alejandro look at the town of Cabezón de la Sal",
+   "texto": "Sentados en un muro de piedra, Alejandro hace una pregunta que tenía guardada: —Welo, ¿por qué el pueblo se llama Cabezón de la Sal? —Porque aquí, hace muchos siglos, brotaba agua salada de la tierra. La gente la hervía en grandes ollas hasta que el agua se evaporaba y quedaba la sal. Y la sal era tan valiosa que se usaba casi como dinero.",
+   "texto_en": "Sitting on a stone wall, Alejandro asks a question he had been saving: \"Welo, why is the town called Cabezón de la Sal?\" \"Because many centuries ago, salty water came up out of the ground here. People boiled it in big pots until the water evaporated and the salt was left behind. And salt was so valuable that it was used almost like money.\""
+  },
+  {
+   "tipo": "practica",
+   "img": "images/cap10.jpg",
+   "alt": "",
+   "alt_en": "",
+   "titulo": "La línea del tiempo",
+   "titulo_en": "The Timeline",
+   "lista": [
+    "Ordena de lo más antiguo a lo más nuevo: las pinturas de Altamira (14.000 años), las chozas de los cántabros (2.000 años), las casas de Santillana (500 años), Alejandro (7 años).",
+    "¿Cuántos años más antiguas son las pinturas de Altamira que las chozas de los cántabros?",
+    "¿Cuántas veces cabe 2.000 en 14.000?",
+    "Explica cómo se sacaba la sal del agua salada."
+   ],
+   "lista_en": [
+    "Put them in order from oldest to newest: the Altamira paintings (14,000 years), the Cantabrian huts (2,000 years), the houses of Santillana (500 years), Alejandro (7 years).",
+    "How many years older are the Altamira paintings than the Cantabrian huts?",
+    "How many times does 2,000 fit into 14,000?",
+    "Explain how salt was made from salty water."
+   ]
+  },
+  {
+   "tipo": "capitulo",
+   "id": "cap-11",
+   "titulo": "¡Verano en la piscina!",
+   "titulo_en": "Summer in the Pool!",
+   "pista": "cap11",
+   "img": "images/cap11.jpg",
+   "alt": "",
+   "alt_en": ""
+  },
+  {
+   "tipo": "pagina",
+   "pista": "41",
+   "img": "images/41.jpg",
+   "alt": "Tito Carlos sopla las velas de su tarta de chocolate y toda la familia aplaude en el jardín",
+   "alt_en": "Tito Carlos blows out the candles on his chocolate cake as the whole family claps in the garden",
+   "texto": "En junio es el cumpleaños de Tito Carlos, y toda la familia se reúne en el jardín: Welo, Wela, la otra abuela, Hugo y Alejandro. Wela saca una tarta de chocolate enorme. Todos cantan «Cumpleaños feliz», y Alejandro, para sorprender a su tío, lo canta también en inglés. Tito Carlos sopla las velas de un solo soplido. —¡Pide un deseo! —le gritan los niños.",
+   "texto_en": "In June it's Tito Carlos's birthday, and the whole family gathers in the garden: Welo, Wela, the other grandma, Hugo and Alejandro. Wela brings out a huge chocolate cake. Everyone sings \"Cumpleaños feliz,\" and Alejandro, to surprise his uncle, sings it in English too. Tito Carlos blows out the candles in one breath. \"Make a wish!\" the boys shout."
+  },
+  {
+   "tipo": "pagina",
+   "pista": "42",
+   "img": "images/42.jpg",
+   "alt": "Alejandro y Hugo juegan con una pelota rosada en la piscina; Wela los vigila sentada al lado",
+   "alt_en": "Alejandro and Hugo play with a pink ball in the pool; Wela watches them from a chair next to it",
+   "texto": "Las tardes de calor son para la piscina del jardín. Alejandro y Hugo se meten al agua poco a poco, compiten a ver quién salpica más y juegan con una pelota rosada hasta que se les arrugan los dedos. Wela los vigila desde una silla, a la sombra del limonero. —¡Cinco minutos más y a merendar! —les dice, aunque siempre les da diez.",
+   "texto_en": "Hot afternoons are for the pool in the garden. Alejandro and Hugo climb into the water, compete to see who can make the biggest splash, and play with a pink ball until their fingers get wrinkly. Wela watches them from a chair in the shade of the lemon tree. \"Five more minutes and then snack time!\" she says, though she always gives them ten."
+  },
+  {
+   "tipo": "pagina",
+   "pista": "43",
+   "img": "images/43.jpg",
+   "alt": "Alejandro, sentado en el sofá, habla por videollamada con su familia",
+   "alt_en": "Alejandro, sitting on the sofa, talks with his family on a video call",
+   "texto": "Los domingos, como prometió, Alejandro llama por videollamada a Houston. En la pantalla aparecen mamá, papá y Blue, que intenta lamer el teléfono. Después llama a Cucu a Chicago. Alejandro les lee su diario: el tren, la cueva, el gigante de un solo ojo, las rabas de Wela. —Tengo tantas cosas que contarles —dice— que no me caben en una sola llamada.",
+   "texto_en": "On Sundays, as he promised, Alejandro makes a video call to Houston. Mom, Dad and Blue appear on the screen, and Blue tries to lick the phone. Then he calls Cucu in Chicago. Alejandro reads them his diary: the train, the cave, the one-eyed giant, Wela's rabas. \"I have so many things to tell you,\" he says, \"that they don't fit in a single call.\""
+  },
+  {
+   "tipo": "pagina",
+   "pista": "44",
+   "img": "images/44.jpg",
+   "alt": "Alejandro duerme sonriendo y sueña con el autobús de Houston y la casa de Cantabria",
+   "alt_en": "Alejandro sleeps with a smile, dreaming of the Houston school bus and the house in Cantabria",
+   "texto": "Una noche, ya en la cama, Alejandro escucha la lluvia sobre el tejado y piensa en todo lo que ha vivido. «Tengo una casa en Houston y otra en Cantabria», se dice, «y en las dos me quieren muchísimo». Cierra el diario, apaga la luz y se queda dormido soñando con el próximo verano… y con todos los que vendrán.",
+   "texto_en": "One night, already in bed, Alejandro listens to the rain on the roof and thinks about everything he has lived. \"I have a home in Houston and another one in Cantabria,\" he tells himself, \"and in both of them I am loved so much.\" He closes his diary, turns off the light and falls asleep dreaming of next summer… and of all the summers to come."
+  },
+  {
+   "tipo": "fin",
+   "pista": "fin"
+  }
+ ]
+};
+/* NARRACIÓN. En "es"/"en": false = sin audio; true = todas las páginas;
+   o una lista de pistas ya grabadas (["cap1","1","2",...]) mientras se completa.
+   Archivos: audio/es-1.mp3, audio/es-cap1.mp3, audio/en-1.mp3, audio/en-cap1.mp3, audio/es-fin.mp3, audio/en-fin.mp3
+   Carta: "carta": {"es": true/false, "en": true/false} → audio/es-carta.mp3, audio/en-carta.mp3 */
+
+/* =========================================================
+   MOTOR DEL LIBRO (no hace falta tocarlo)
+   ========================================================= */
+(function(){
+  const $ = s => document.querySelector(s);
+  const libro = $("#libro"), voz = $("#voz");
+  const hojas = LIBRO.hojas;
+  let actual = 0;
+  let leerSolo = false;
+  /* cada visita empieza en español, salvo que el enlace pida inglés (?lang=en), como hace la página Stories de Lumi */
+  let idioma = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "es";
+  const EN = () => idioma === "en";
+  const tx = (es, en) => EN() ? en : es;
+  const campo = (h, c) => EN() ? h[c + "_en"] : h[c];
+  function audioDe(h){
+    const n = LIBRO.narracion;
+    if(h.tipo === "carta") return (n.carta && n.carta[idioma]) ? `audio/${idioma}-carta.mp3` : "";
+    const pistas = n[idioma];
+    if(!h.pista || !pistas) return "";
+    if(Array.isArray(pistas) && !pistas.includes(h.pista)) return "";
+    return `audio/${idioma}-${h.pista}.mp3`;
+  }
+
+  // Preferencias del lector (si el navegador no las guarda, no pasa nada)
+  try{
+    leerSolo = localStorage.getItem("cucu-leer") === "1";
+    if(localStorage.getItem("cucu-letra") === "1") document.body.classList.add("letra-grande");
+  }catch(e){}
+  $("#btn-auto").setAttribute("aria-pressed", leerSolo);
+  $("#btn-letra").setAttribute("aria-pressed", document.body.classList.contains("letra-grande"));
+
+  const capitulos = hojas.map((h,i)=>({h,i})).filter(o=>o.h.tipo==="capitulo");
+  const esc = t => String(t).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+  // conVozDeCucu: solo la carta, que está narrada con la voz de Zhema
+  function botonEscuchar(audio, conVozDeCucu){
+    if(!audio) return "";
+    const etiqueta = conVozDeCucu ? tx("Escuchar a Cucu","Listen to Cucu") : tx("Escuchar el cuento","Listen to the story");
+    const icono = conVozDeCucu ? `<img src="${esc(LIBRO.avatar)}" alt="">` : `<span class="bocina" aria-hidden="true">🔊</span>`;
+    return `<button class="escuchar" type="button" data-audio="${esc(audio)}" data-etiqueta="${etiqueta}" aria-pressed="false">
+      ${icono} <span class="rotulo">${etiqueta}</span></button>`;
+  }
+  /* Botón «Escuchar» para las páginas sin grabación (portadilla y «¡Ahora tú!»):
+     las lee la voz del navegador, en el idioma del libro. */
+  const hayVozNavegador = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+  function botonLeer(texto, etiquetaEs, etiquetaEn){
+    if(!hayVozNavegador || !texto) return "";
+    const etiqueta = tx(etiquetaEs || "Escuchar", etiquetaEn || "Listen");
+    return `<button class="escuchar" type="button" data-tts="${esc(texto)}" data-etiqueta="${etiqueta}" aria-pressed="false">
+      <span class="bocina" aria-hidden="true">🔊</span> <span class="rotulo">${etiqueta}</span></button>`;
+  }
+  const conPunto = t => String(t).trim() + (/[.!?…:¡¿]$/.test(String(t).trim()) ? " " : ". ");
+  function vozDelNavegador(){
+    const voces = speechSynthesis.getVoices(), lang = idioma === "en" ? "en" : "es";
+    const delIdioma = voces.filter(v => v.lang && v.lang.toLowerCase().startsWith(lang));
+    const buena = /natural|neural|online|google|premium|enhanced|siri/i;
+    const region = lang === "es" ? /es[-_](mx|us|419)/i : /en[-_]us/i;
+    return delIdioma.find(v => buena.test(v.name) && region.test(v.lang)) ||
+           delIdioma.find(v => buena.test(v.name)) ||
+           delIdioma.find(v => region.test(v.lang)) || delIdioma[0] || null;
+  }
+  if(hayVozNavegador){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }
+
+  function lamina(img, alt, contener){
+    return `<div class="lado lamina${contener?" contener":""}" data-grande="${esc(img)}" role="button" tabindex="0" aria-label="${tx("Ver la lámina en grande","See the picture large")}: ${esc(alt||"")}">
+      <img class="fondo" src="${esc(img)}" alt="" aria-hidden="true"><img src="${esc(img)}" alt="${esc(alt||"Ilustración del cuento")}"></div>`;
+  }
+
+  function pintar(h, i){
+    switch(h.tipo){
+      case "portada":
+        return `<div class="hoja sola portada">
+          ${lamina(h.img, campo(h,"alt"))}
+          <div class="lado portada-izq">
+            <img class="cucu" src="${esc(LIBRO.avatar)}" alt="">
+            <h2 class="gran">${esc(campo(LIBRO,"titulo"))}</h2>
+            <p class="sub">${tx("Un cuento de Cucu","A story by Cucu")}</p>
+            <button class="abrir" type="button" data-ir="1">${tx("Abrir el libro ›","Open the book ›")}</button>
+          </div></div>`;
+      case "portadilla":
+        return `<div class="hoja">
+          <div class="lado portadilla">
+            <p class="gran">${esc(campo(LIBRO,"titulo"))}</p>
+            <p class="autor">${tx("Escrito con cariño por","Written with love by")}<br><strong>${esc(LIBRO.autor)}</strong></p>
+          </div>
+          <div class="lado portadilla">
+            ${LIBRO.narracion[idioma] ? tx("<p>Toca <strong>Escuchar el cuento</strong> en cada página para oírlo en voz alta.</p>","<p>Tap <strong>Listen to the story</strong> on each page to hear it read aloud.</p>") : ""}
+            <p>${tx("Pasa las páginas con las flechas, con el teclado o deslizando el dedo.","Turn the pages with the arrows, the keyboard or by swiping.")}</p>
+            ${botonLeer(conPunto(campo(LIBRO,"titulo")) + tx("Escrito con cariño por ","Written with love by ") + conPunto(String(LIBRO.autor).replace(/\s*\(Cucu\)/,", Cucu")) +
+              tx("Pasa las páginas con las flechas, con el teclado o deslizando el dedo.","Turn the pages with the arrows, the keyboard or by swiping."))}
+            <p class="licencia">${tx("Esta obra está bajo una licencia Creative Commons 4.0 Internacional: Reconocimiento – No Comercial – Compartir Igual.","This work is licensed under Creative Commons 4.0 International: Attribution – NonCommercial – ShareAlike.")}</p>
+          </div></div>`;
+      case "indice": {
+        const items = capitulos.map((c,n)=>`<li><a href="#${c.h.id}">${esc(campo(c.h,"titulo"))}</a></li>`).join("");
+        const fin = hojas.findIndex(x=>x.id==="final");
+        return `<div class="hoja"><nav class="lado indice" id="indice-nav" aria-label="${tx("Índice","Contents")}">
+          <h2>${tx("Viajando por el libro","Inside the book")}</h2>
+          <ol><li class="ex"><a class="extra" href="#carta">${esc(campo(hojas.find(x=>x.tipo==="carta"),"titulo"))}</a></li>${items}
+          ${fin>=0?`<li class="ex"><a class="extra" href="#final">El final con video</a></li>`:""}</ol></nav>
+          ${h.img ? lamina(h.img, campo(h,"alt")) : ""}</div>`;
+      }
+      case "carta":
+        return `<div class="hoja">
+          ${lamina(h.img, campo(h,"alt"), true)}
+          <div class="lado carta"><h2>${esc(campo(h,"titulo"))}</h2>
+          ${campo(h,"parrafos").map(p=>`<p>${esc(p)}</p>`).join("")}
+          <p class="firma">${esc(campo(h,"firma"))}</p>${audioDe(h) ? botonEscuchar(audioDe(h), true) : botonLeer(conPunto(campo(h,"titulo")) + campo(h,"parrafos").join(" ") + " " + campo(h,"firma"),"Escuchar la carta","Listen to the letter")}</div></div>`;
+      case "video":
+        return `<div class="hoja sola"><div class="lado video-hoja">
+          <video controls preload="none" playsinline poster="${esc(h.poster)}" aria-label="${esc(h.etiqueta)}">
+            <source src="${esc(h.src)}" type="video/mp4">Tu navegador no puede mostrar este video.</video></div></div>`;
+      case "capitulo": {
+        const n = capitulos.findIndex(c=>c.i===i)+1;
+        return `<div class="hoja">${lamina(h.img, campo(h,"alt"))}
+          <div class="lado cuento"><span class="num-cap">${tx("Capítulo","Chapter")} ${n}</span>
+          <h2 class="titulo-cap">${esc(campo(h,"titulo"))}</h2>${audioDe(h) ? botonEscuchar(audioDe(h)) : botonLeer(tx("Capítulo ","Chapter ")+n+". "+campo(h,"titulo"),"Escuchar","Listen")}</div></div>`;
+      }
+      case "pagina":
+        return `<div class="hoja">${lamina(h.img, campo(h,"alt"))}
+          <div class="lado cuento"><p>${esc(campo(h,"texto"))}</p>${audioDe(h) ? botonEscuchar(audioDe(h)) : botonLeer(campo(h,"texto"),"Escuchar el cuento","Listen to the story")}</div></div>`;
+      case "practica":
+        return `<div class="hoja">${h.interactivo ? `<div class="lado wg"></div>` : lamina(h.img, campo(h,"alt"))}
+          <div class="lado cuento practica${campo(h,"lista").length>6?" larga":""}"><span class="num-cap">${tx("¡Ahora tú!","Your turn!")}</span>
+          <h2 class="titulo-cap">${esc(campo(h,"titulo"))}</h2>
+          ${(()=>{const l=campo(h,"lista"); const intro=/:$/.test(l[0])?l[0]:""; const it=intro?l.slice(1):l;
+            return (intro?`<p>${esc(intro)}</p>`:"")+`<ol>${it.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`;})()}
+          ${(()=>{const l=campo(h,"lista"); const intro=/:$/.test(l[0])?l[0]:""; const it=intro?l.slice(1):l;
+            return botonLeer(tx("¡Ahora tú! ","Your turn! ") + conPunto(campo(h,"titulo")) + (intro?intro+" ":"") +
+              it.map((x,k)=>(k+1)+". "+x.replace(/[.!?…]*$/,"")).join(". ") + ".",
+              "Escuchar las instrucciones","Listen to the instructions");})()}</div></div>`;
+      case "fin":
+        return `<div class="hoja sola"><div class="lado" style="text-align:center">
+          <p class="colorin">${tx("Colorín colorado,<br>este cuento se&nbsp;ha&nbsp;acabado.","And they all lived<br>happily ever after.")}</p>${botonEscuchar(audioDe(h))}
+          <p><a href="#indice">${tx("Volver al índice","Back to contents")}</a> · <a href="../">${tx("Ver otros cuentos de Cucu","See more stories by Cucu")}</a></p></div></div>`;
+    }
+    return "";
+  }
+
+
+  /* ===== Páginas «¡Ahora tú!» interactivas ===== */
+  let ctxAudio = null, limpiar = [];
+  function tono(f, d, cuando, tipo){
+    try{
+      ctxAudio = ctxAudio || new (window.AudioContext||window.webkitAudioContext)();
+      const t = ctxAudio.currentTime + (cuando||0), o = ctxAudio.createOscillator(), g = ctxAudio.createGain();
+      o.type = tipo||"triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.25,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      o.connect(g); g.connect(ctxAudio.destination); o.start(t); o.stop(t+d+0.05);
+    }catch(e){}
+  }
+  const alegre = ()=>{ tono(523,.18,0); tono(659,.18,.12); tono(784,.3,.24); };
+  const fiesta = ()=>{ [523,659,784,1047,784,1047].forEach((f,i)=>tono(f,.22,i*.13)); };
+  const oops = ()=>{ tono(260,.2,0,"sine"); tono(200,.3,.15,"sine"); };
+  const pop = ()=>tono(880,.08,0,"square");
+  function decir(el, t){ el.textContent = ""; setTimeout(()=>el.textContent = t, 30); }
+  function cada(fn, ms){ const id = setInterval(fn, ms); limpiar.push(()=>clearInterval(id)); return id; }
+  function luego(fn, ms){ const id = setTimeout(fn, ms); limpiar.push(()=>clearTimeout(id)); return id; }
+  const quieto = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const WIDGETS = {
+    maleta(box){
+      const cosas = [["👕","Ropa fresca","Cool clothes",1],["🧥","Abrigo de invierno","Winter coat",0],["🧢","Gorra","Cap",1],
+        ["🧴","Protector solar","Sunscreen",1],["⛸️","Patines de hielo","Ice skates",0],["🪥","Cepillo de dientes","Toothbrush",1],
+        ["🧤","Guantes de nieve","Snow gloves",0],["🦖","Tu juguete favorito","Your favorite toy",1],["🎁","Un regalo","A gift",1]];
+      const total = cosas.filter(c=>c[3]).length; let van = 0;
+      box.innerHTML = `<div class="wg-maleta"><p class="wg-tit">🧳 ${tx("Toca lo que va en la maleta","Tap what goes in the suitcase")}</p>
+        <div class="wg-rejilla">${cosas.map((c,i)=>`<button type="button" class="wg-cosa" data-i="${i}"><span aria-hidden="true">${c[0]}</span>${esc(tx(c[1],c[2]))}</button>`).join("")}</div>
+        <p class="wg-msg" role="status" aria-live="polite"></p></div>`;
+      const msg = box.querySelector(".wg-msg");
+      box.querySelectorAll(".wg-cosa").forEach(b=>b.onclick=()=>{
+        const c = cosas[b.dataset.i];
+        if(b.classList.contains("bien")) return;
+        if(c[3]){ b.classList.add("bien"); b.setAttribute("aria-pressed","true"); van++;
+          if(van===total){ fiesta(); decir(msg, tx("¡Maleta lista! ¡Nos vamos a México! 🎉","Suitcase ready! Off to Mexico! 🎉")); }
+          else { alegre(); decir(msg, tx(`¡Sí! Llevas ${van} de ${total}.`,`Yes! You have ${van} of ${total}.`)); } }
+        else { oops(); b.classList.remove("no"); void b.offsetWidth; b.classList.add("no");
+          decir(msg, tx("¡Uy! En Vicente Camalote hace calor: eso no hace falta.","Oops! It is hot in Vicente Camalote: you won't need that.")); }
+      });
+    },
+
+    mapa(box){
+      box.innerHTML = `<div class="wg-mapa"><div class="wg-mapa-zona" id="wg-mapa-zona" aria-label="${tx("Mapa del viaje","Map of the trip")}"></div>
+        <div class="wg-botones">
+          <button type="button" data-p="chi">🏙️ Chicago</button><button type="button" data-p="mex">🇲🇽 ${tx("México","Mexico")}</button>
+          <button type="button" data-p="oax">🌿 Oaxaca</button><button type="button" data-p="vic">⭐ Vicente Camalote</button>
+          <button type="button" data-p="ver">🌊 Veracruz</button><button type="button" data-p="todo">✈️ ${tx("Todo el viaje","The whole trip")}</button></div>
+        <p class="wg-msg" role="status" aria-live="polite"></p></div>`;
+      const msg = box.querySelector(".wg-msg");
+      const P = {chi:[[41.88,-87.63],9], mex:[[23.6,-102.5],4], oax:[[17.6,-96.6],7], vic:[[18.512,-96.53],13], ver:[[19.18,-96.13],11]};
+      const notas = {chi:["Aquí viven Israel y Adrián.","Israel and Adrián live here."], mex:["¡México es muy grande!","Mexico is very big!"],
+        oax:["Oaxaca es el estado de Génesis.","Oaxaca is Génesis's state."], vic:["Aquí vive Génesis. ¡Busca el ingenio!","Génesis lives here. Look for the sugar mill!"],
+        ver:["Aquí está el mar y el fuerte de San Juan de Ulúa.","Here is the sea and the fort of San Juan de Ulúa."], todo:["De Chicago a Vicente Camalote: ¡más de 3,000 km!","From Chicago to Vicente Camalote: more than 1,900 miles!"]};
+      function arrancar(){
+        if(!document.getElementById("wg-mapa-zona")) return;
+        const m = L.map("wg-mapa-zona",{scrollWheelZoom:false});
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:17,attribution:"© OpenStreetMap"}).addTo(m);
+        const ruta = [[41.88,-87.63],[18.512,-96.53]];
+        L.polyline(ruta,{color:"#e8792b",weight:4,dashArray:"8 8"}).addTo(m);
+        L.marker([41.88,-87.63]).addTo(m).bindTooltip("🏙️ Chicago");
+        L.marker([18.512,-96.53]).addTo(m).bindTooltip("⭐ Vicente Camalote");
+        L.marker([19.18,-96.13]).addTo(m).bindTooltip("🌊 Veracruz");
+        const todo = ()=>m.fitBounds(ruta,{padding:[30,30]}); todo();
+        box.querySelectorAll(".wg-botones button").forEach(b=>b.onclick=()=>{
+          const k=b.dataset.p; pop(); if(k==="todo") todo(); else m.flyTo(P[k][0],P[k][1],{duration:quieto()?0:1.2});
+          decir(msg, tx(notas[k][0],notas[k][1])); });
+        limpiar.push(()=>m.remove());
+      }
+      if(window.L) return arrancar();
+      const css = document.createElement("link"); css.rel="stylesheet"; css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"; document.head.appendChild(css);
+      const s = document.createElement("script"); s.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"; s.onload=arrancar;
+      s.onerror=()=>{ msg.textContent = tx("El mapa necesita internet.","The map needs an internet connection."); };
+      document.head.appendChild(s);
+    },
+
+    rueda(box){
+      box.innerHTML = `<div class="wg-rueda"><p class="wg-tit">🎵 ${tx("La canción","The song")}</p>
+        ${EN()?`<p class="wg-nota">The song is sung in Spanish, just like Génesis and her friends sing it.</p>`:""}
+        <p class="wg-letra" lang="es"><strong>Dulce de limoncito</strong><br>A la ronda, ronda<br>del caballito, caballito,<br>todos traen su dulce<br>de limoncito.<br>A lo bonito, a lo bonito,<br>¡que se voltee Adrián,<br>despacito!</p><p class="wg-nota">${tx("Inspirada en la ronda tradicional «A la rueda de San Miguel». Cántenla con el nombre de cada niño.","Inspired by the traditional ring song “A la rueda de San Miguel”. Sing it with each child's name.")}</p>
+        <button type="button" class="wg-play wg-cancion"><span aria-hidden="true">🔊</span> ${tx("Escuchar la canción","Listen to the song")}</button>
+        <p class="wg-msg" role="status" aria-live="polite"></p></div>`;
+      const msg = box.querySelector(".wg-msg"), b = box.querySelector(".wg-cancion");
+      const a = new Audio("audio/rueda.mp3"); limpiar.push(()=>a.pause());
+      a.onerror = ()=>{ b.disabled = true; msg.textContent = tx("La canción llegará pronto.","The song is coming soon."); };
+      b.onclick = ()=>{ if(a.paused){ a.currentTime=0; a.play().catch(()=>{}); } else a.pause(); };
+    },
+
+    matatena(box){
+      box.innerHTML = `<div class="wg-juego"><svg viewBox="0 0 300 260" role="img" aria-label="${tx("Animación de la matatena","Jacks animation")}">
+        <rect x="0" y="200" width="300" height="60" fill="#d9cdb8"/>
+        <g class="estrellas"></g>
+        <text class="mano" x="150" y="222" font-size="34" text-anchor="middle">✋</text>
+        <circle class="pelota" cx="150" cy="180" r="11" fill="#d93a2b" stroke="#fff" stroke-width="2"/>
+        <text class="cuenta" x="290" y="30" font-size="18" text-anchor="end" fill="#0b6fa4" font-weight="700"></text>
+        <text class="nivel" x="10" y="30" font-size="16" fill="#555"></text></svg>
+        <button type="button" class="wg-play">▶ ${tx("Ver cómo se juega","See how to play")}</button>
+        <p class="wg-msg" role="status" aria-live="polite"></p></div>`;
+      const svg = box.querySelector("svg"), g = svg.querySelector(".estrellas"), bola = svg.querySelector(".pelota"),
+            mano = svg.querySelector(".mano"), cuenta = svg.querySelector(".cuenta"), nivel = svg.querySelector(".nivel"), msg = box.querySelector(".wg-msg");
+      const pos = [[60,230],[100,242],[140,226],[185,240],[225,228],[255,244]];
+      let quedan, grupo, timer;
+      function poner(){ g.innerHTML = pos.map((p,i)=>`<text data-i="${i}" x="${p[0]}" y="${p[1]}" font-size="22" text-anchor="middle" fill="#6b7b8c">✶</text>`).join(""); quedan=[0,1,2,3,4,5]; }
+      function mover(el, x, y){ el.setAttribute("x",x); el.setAttribute("y",y); }
+      function ronda(){
+        if(!quedan.length){ if(grupo===1){ grupo=2; poner(); } else { fiesta(); decir(msg, tx("¡Ganaste! Ahora de 3 en 3…","You win! Now three at a time…")); bola.style.transform=""; return; } }
+        nivel.textContent = tx(`De ${grupo} en ${grupo}`,`${grupo} at a time`);
+        const toma = quedan.splice(0,grupo);
+        bola.style.transition = quieto()?"none":"transform .5s ease-out"; bola.style.transform="translateY(-140px)"; tono(660,.1,0);
+        luego(()=>{ const p = pos[toma[0]]; mover(mano,p[0],p[1]+4);
+          toma.forEach(i=>{ const s=g.querySelector(`[data-i="${i}"]`); if(s) s.style.opacity=0; }); pop(); }, 450);
+        luego(()=>{ mover(mano,150,222); bola.style.transition = quieto()?"none":"transform .45s ease-in"; bola.style.transform="translateY(30px)"; }, 900);
+        luego(()=>{ bola.style.transition = quieto()?"none":"transform .25s ease-out"; bola.style.transform="translateY(0)"; }, 1360);
+        luego(()=>{ tono(330,.08,0); cuenta.textContent = tx(`Recogidas: ${6-quedan.length}`,`Picked up: ${6-quedan.length}`);
+          decir(msg, tx(`Tira la pelotita, recoge ${grupo===1?"una estrellita":"dos estrellitas"} y atrápala después de un bote.`,`Toss the ball, pick up ${grupo===1?"one jack":"two jacks"} and catch it after one bounce.`)); }, 1400);
+        luego(ronda, 2400);
+      }
+      box.querySelector(".wg-play").onclick = ()=>{ limpiar.forEach(f=>f()); limpiar=[]; grupo=1; poner(); cuenta.textContent=""; ronda(); };
+      poner();
+    },
+
+    canicas(box){
+      box.innerHTML = `<div class="wg-juego"><svg viewBox="0 0 300 260" role="img" aria-label="${tx("Juego de canicas","Marbles game")}">
+        <rect width="300" height="260" fill="#cfd4d6"/>
+        <circle cx="150" cy="110" r="85" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="6 4"/>
+        <g class="dentro"></g><circle class="tiro" cx="150" cy="235" r="11" fill="#1f5fbf" stroke="#fff" stroke-width="2"/>
+        <text class="cuenta" x="12" y="252" font-size="16" text-anchor="start" fill="#0b6fa4" font-weight="700"></text></svg>
+        <button type="button" class="wg-play">👍 ${tx("¡Tira la canica!","Flick the marble!")}</button>
+        <p class="wg-msg" role="status" aria-live="polite"></p></div>`;
+      const g = box.querySelector(".dentro"), tiro = box.querySelector(".tiro"), cuenta = box.querySelector(".cuenta"), msg = box.querySelector(".wg-msg"), btn = box.querySelector(".wg-play");
+      const colores = ["#d93a2b","#2b9d4a","#e8b62b","#8a3fd1","#e8792b"];
+      const pos = [[120,90],[175,80],[150,125],[110,140],[190,135]];
+      let ganadas = 0, ocupado = false;
+      function poner(){ g.innerHTML = pos.map((p,i)=>`<circle data-i="${i}" cx="${p[0]}" cy="${p[1]}" r="10" fill="${colores[i]}" stroke="#fff" stroke-width="1.5"/>`).join(""); ganadas=0; cuenta.textContent=""; }
+      const anim = (el, x, y, ms) => { el.style.transition = quieto()?"none":`cx ${ms}ms ease-out, cy ${ms}ms ease-out`; el.setAttribute("cx",x); el.setAttribute("cy",y); };
+      btn.onclick = ()=>{
+        if(ocupado) return; const resto = [...g.querySelectorAll("circle:not(.fuera)")];
+        if(!resto.length){ poner(); return; }
+        ocupado = true; const m = resto[Math.floor(Math.random()*resto.length)];
+        const mx=+m.getAttribute("cx"), my=+m.getAttribute("cy"); pop();
+        anim(tiro, mx, my+18, 450);
+        luego(()=>{ tono(1200,.06,0,"square"); const dx=mx-150, dy=my-110, L=Math.hypot(dx,dy)||1;
+          m.classList.add("fuera"); anim(m, Math.max(15,Math.min(285,150+dx/L*125)), Math.max(15,Math.min(200,110+dy/L*125)), 600); }, 460);
+        luego(()=>{ ganadas++; alegre(); cuenta.textContent = tx(`Ganadas: ${ganadas}`,`Won: ${ganadas}`); anim(tiro,150,235,500);
+          decir(msg, ganadas===5 ? tx("¡Las ganaste todas! Toca otra vez para jugar de nuevo.","You won them all! Tap again to play again.") : tx("¡Clic! La sacaste del círculo: es tuya.","Click! You knocked it out of the circle: it's yours."));
+          if(ganadas===5) fiesta(); ocupado=false; }, 1150);
+      };
+      poner();
+    },
+
+    pinata(box){
+      box.innerHTML = `<div class="wg-juego"><svg viewBox="0 0 300 260" role="img" aria-label="${tx("Cómo se rompe la piñata","How to break the piñata")}">
+        <rect width="300" height="260" fill="#f6efe2"/><line x1="0" y1="18" x2="300" y2="18" stroke="#8b5a2b" stroke-width="3"/>
+        <g class="colgada"><line x1="150" y1="18" x2="150" y2="60" stroke="#8b5a2b" stroke-width="2"/><text class="pinata" x="150" y="105" font-size="52" text-anchor="middle">🪅</text></g>
+        <g class="dulces"></g>
+        <g class="nino" transform="translate(150 215)"><text x="0" y="0" font-size="44" text-anchor="middle" class="cara">🧒</text>
+          <line class="palo" x1="18" y1="-10" x2="44" y2="-46" stroke="#8b5a2b" stroke-width="5" stroke-linecap="round"/></g>
+        <text class="paso" x="150" y="252" font-size="14" text-anchor="middle" fill="#0b6fa4" font-weight="700"></text></svg>
+        <button type="button" class="wg-play">▶ ${tx("Ver cómo se juega","See how to play")}</button>
+        <p class="wg-msg" role="status" aria-live="polite"></p></div>`;
+      const s = box.querySelector("svg"), nino = s.querySelector(".nino"), cara = s.querySelector(".cara"), palo = s.querySelector(".palo"),
+            colgada = s.querySelector(".colgada"), dulces = s.querySelector(".dulces"), paso = s.querySelector(".paso"), msg = box.querySelector(".wg-msg");
+      const pasos = [
+        ["1. Hagan una fila","1. Line up","Los más pequeños van primero.","The youngest go first."],
+        ["2. La venda en los ojos","2. Cover the eyes","Le tapan los ojos con una pañoleta.","A scarf covers the eyes."],
+        ["3. Tres vueltas","3. Three spins","¡Una, dos y tres!","One, two, three!"],
+        ["4. ¡Dale, dale, dale!","4. Hit it!","Todos cantan y se quedan lejos del palo.","Everyone sings and stays far from the stick."],
+        ["5. ¡Llueven dulces!","5. Candy rains down!","¡A recoger dulces y a compartir!","Pick up the candy and share it!"]];
+      function reset(){ cara.textContent="🧒"; nino.setAttribute("transform","translate(150 215)"); palo.style.transform=""; colgada.style.transform=""; dulces.innerHTML=""; paso.textContent=""; s.querySelector(".pinata").textContent="🪅"; }
+      function mostrar(i){ paso.textContent = tx(pasos[i][0],pasos[i][1]); decir(msg, tx(pasos[i][2],pasos[i][3])); }
+      box.querySelector(".wg-play").onclick = ()=>{
+        limpiar.forEach(f=>f()); limpiar=[]; reset(); mostrar(0); pop();
+        luego(()=>{ mostrar(1); cara.textContent="🙈"; pop(); }, 1600);
+        luego(()=>{ mostrar(2); let k=0; const v=cada(()=>{ k++; nino.setAttribute("transform",`translate(150 215) scale(${k%2?-1:1} 1)`); tono(500+k*60,.08,0); if(k>=6){ clearInterval(v); nino.setAttribute("transform","translate(150 215)"); } }, 250); }, 3200);
+        luego(()=>{ mostrar(3); let k=0; const v=cada(()=>{ k++; palo.style.transformOrigin="18px -10px"; palo.style.transform = k%2?"rotate(-35deg)":"rotate(0deg)";
+          colgada.style.transformOrigin="150px 18px"; colgada.style.transform = `rotate(${k%2?6:-6}deg)`; tono(300,.06,0,"square"); if(k>=7) clearInterval(v); }, 300); }, 5000);
+        luego(()=>{ mostrar(4); s.querySelector(".pinata").textContent="💥"; fiesta();
+          const tipos=["🍬","🍭","🍫","🍬","🍭"]; dulces.innerHTML = Array.from({length:14},(_,i)=>`<text x="${70+i*12}" y="100" font-size="16">${tipos[i%5]}</text>`).join("");
+          [...dulces.children].forEach((d,i)=>{ d.style.transition = quieto()?"none":`transform ${0.8+Math.random()*0.7}s ease-in`; luego(()=>d.style.transform=`translate(${(Math.random()-.5)*60}px, ${110+Math.random()*30}px)`, 30); }); }, 7500);
+      };
+    }
+  };
+  function activarWidget(h, hoja){
+    limpiar.forEach(f=>f()); limpiar=[];
+    const box = hoja && hoja.querySelector(".wg"); if(box && WIDGETS[h.interactivo]) WIDGETS[h.interactivo](box);
+  }
+
+  /* =========================================================
+     RESALTADO DE LECTURA
+     Mientras suena la narración se marca la frase que se está leyendo.
+     · Grabación (mp3): la frase se calcula por su largo dentro de la pista.
+     · Voz del navegador: se lee frase por frase y, si el navegador lo
+       permite, se marca además palabra por palabra.
+     ========================================================= */
+  let lecturaId = 0, rafId = 0;
+  const NO_PARTIR = /(?:^|\s)(?:[A-ZÁÉÍÓÚÑ]|Sr|Sra|Dr|Dra|St|Mr|Mrs|Ms|Jr)\.$/;
+  function partirFrases(t){
+    const trozos = t.match(/[^.!?…]+(?:[.!?…]+["»”')]*\s*|$)/g) || [t];
+    const out = [];
+    trozos.forEach(tr => {
+      if(!tr) return;
+      // no se parte tras «Sr.», «M.»… ni cuando sigue en minúscula («—¿Qué es? —preguntó Israel»)
+      if(out.length && (NO_PARTIR.test(out[out.length-1].trim()) || !/\S/.test(tr) || /^\s*[—–-]?\s*[a-záéíóúñü]/.test(tr))) out[out.length-1] += tr;
+      else out.push(tr);
+    });
+    return out;
+  }
+  // Envuelve el texto de un bloque en <span class="frase"> (sin tocar <br>, <strong>, etc.)
+  function envolverFrases(el){
+    const nodos = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while(w.nextNode()) if(w.currentNode.nodeValue.trim()) nodos.push(w.currentNode);
+    nodos.forEach(n => {
+      const frag = document.createDocumentFragment();
+      partirFrases(n.nodeValue).forEach(f => {
+        const ini = f.match(/^\s*/)[0], fin = f.match(/\s*$/)[0], cuerpo = f.trim();
+        if(ini) frag.appendChild(document.createTextNode(ini));
+        if(cuerpo){ const s = document.createElement("span"); s.className = "frase"; s.textContent = cuerpo; frag.appendChild(s); }
+        if(fin && cuerpo) frag.appendChild(document.createTextNode(fin));
+      });
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+  // Bloques de texto que acompañan a un botón «Escuchar»
+  function bloquesDe(btn){
+    const lado = btn.closest(".lado"); if(!lado) return [];
+    const zona = lado.classList.contains("portadilla") ? lado.closest(".hoja") : lado;
+    return [...zona.querySelectorAll(".num-cap, h2, p, li")].filter(el =>
+      !el.closest(".escuchar") && !el.closest(".wg") && !el.classList.contains("licencia") &&
+      !el.querySelector("a, button, input") && el.textContent.trim() &&
+      !(el.tagName === "P" && el.querySelector("li")));
+  }
+  function frasesDe(btn){
+    const bloques = bloquesDe(btn), frases = [];
+    bloques.forEach(b => {
+      if(!b.querySelector(".frase")) envolverFrases(b);
+      b.querySelectorAll(".frase").forEach((f, k) => frases.push({el:f, bloque:b, primera:k===0}));
+    });
+    return frases;
+  }
+  function marcar(el, clase){
+    const zona = el.closest(".hoja") || document;
+    zona.querySelectorAll("." + clase + ".leyendo").forEach(x => x.classList.remove("leyendo"));
+    el.classList.add("leyendo");
+    const lado = el.closest(".lado");
+    if(lado && lado.scrollHeight > lado.clientHeight + 4){
+      const r = el.getBoundingClientRect(), l = lado.getBoundingClientRect();
+      if(r.top < l.top || r.bottom > l.bottom)
+        el.scrollIntoView({block:"center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+    }
+  }
+  function quitarResaltado(){
+    lecturaId++;
+    cancelAnimationFrame(rafId);
+    document.querySelectorAll(".frase.leyendo, .palabra.leyendo").forEach(x => x.classList.remove("leyendo"));
+  }
+
+  // Grabación: reparte la duración de la pista según el largo de cada frase
+  function seguirGrabacion(btn){
+    const frases = frasesDe(btn); if(!frases.length) return;
+    const PAUSA = 14;                                   // una pausa entre frases "vale" unos 14 caracteres
+    const pesos = frases.map(f => f.el.textContent.length + PAUSA);
+    const total = pesos.reduce((a,b)=>a+b, 0);
+    const limites = []; pesos.reduce((acc,p)=>{ limites.push((acc+p)/total); return acc+p; }, 0);
+    const id = lecturaId; let ultima = -1;
+    (function paso(){
+      if(id !== lecturaId) return;
+      if(voz.duration && isFinite(voz.duration)){
+        const avance = Math.min(.999, voz.currentTime / voz.duration);
+        const k = limites.findIndex(l => avance < l);
+        if(k !== ultima && k >= 0){ ultima = k; marcar(frases[k].el, "frase"); }
+      }
+      rafId = requestAnimationFrame(paso);
+    })();
+  }
+
+  // Voz del navegador: una frase tras otra; palabra por palabra si hay eventos de límite
+  function leerConVozDelNavegador(btn, alTerminar){
+    const frases = frasesDe(btn);
+    if(!frases.length) return false;
+    const id = lecturaId, lang = idioma === "en" ? "en-US" : "es-MX", v = vozDelNavegador();
+    let numLi = 0;
+    const cola = frases.map(f => {
+      let prefijo = "";
+      if(f.primera && f.bloque.tagName === "LI"){ numLi++; prefijo = numLi + ". "; }
+      const texto = f.el.textContent.replace(/\s*\(Cucu\)/, ", Cucu");
+      return {f, prefijo, texto};
+    });
+    let k = 0;
+    function siguiente(){
+      if(id !== lecturaId) return;
+      if(k >= cola.length){ alTerminar(); return; }
+      const {f, prefijo, texto} = cola[k++];
+      marcar(f.el, "frase");
+      // palabras de esta frase (se preparan al momento)
+      if(!f.el.querySelector(".palabra")){
+        const t = f.el.textContent; f.el.textContent = "";
+        t.split(/(\s+)/).forEach(p => {
+          if(!p) return;
+          if(/^\s+$/.test(p)) f.el.appendChild(document.createTextNode(p));
+          else { const s = document.createElement("span"); s.className = "palabra"; s.textContent = p; f.el.appendChild(s); }
+        });
+      }
+      const palabras = [...f.el.querySelectorAll(".palabra")];
+      const inicios = []; let pos = 0;
+      palabras.forEach(p => { pos = texto.indexOf(p.textContent.replace("(Cucu)", "Cucu"), pos); inicios.push(pos < 0 ? Infinity : pos); if(pos >= 0) pos += 1; });
+      const u = new SpeechSynthesisUtterance(prefijo + texto);
+      u.lang = lang; if(v) u.voice = v; u.rate = 0.92;
+      u.onboundary = e => {
+        if(id !== lecturaId || e.name === "sentence") return;
+        const c = e.charIndex - prefijo.length; if(c < 0) return;
+        let j = -1; inicios.forEach((ini, n) => { if(ini <= c) j = n; });
+        if(j >= 0) marcar(palabras[j], "palabra");
+      };
+      u.onend = u.onerror = () => { if(id === lecturaId){ f.el.querySelectorAll(".palabra.leyendo").forEach(x=>x.classList.remove("leyendo")); siguiente(); } };
+      speechSynthesis.speak(u);
+    }
+    siguiente();
+    return true;
+  }
+
+  function pararVoz(){
+    quitarResaltado();
+    voz.pause();
+    if(hayVozNavegador) speechSynthesis.cancel();
+    document.querySelectorAll(".escuchar").forEach(b=>{b.setAttribute("aria-pressed","false");b.querySelector(".rotulo").textContent=b.dataset.etiqueta;});
+  }
+
+  function ir(n, sentido){
+    n = Math.max(0, Math.min(hojas.length-1, n));
+    pararVoz();
+    document.querySelectorAll("video").forEach(v=>v.pause());
+    const vieja = libro.querySelector(".hoja");
+    const ladosViejos = vieja && !vieja.classList.contains("sola") ? [...vieja.children].filter(c=>c.classList.contains("lado")) : [];
+    actual = n;
+    libro.innerHTML = pintar(hojas[n], n);
+    const hoja = libro.firstElementChild;
+    activarWidget(hojas[n], hoja);
+    const ladosNuevos = hoja.classList.contains("sola") ? [] : [...hoja.children].filter(c=>c.classList.contains("lado"));
+    if(sentido){
+      if(ladosViejos.length===2 && ladosNuevos.length===2 && dosPaginas.matches && !sinMovimiento.matches)
+        voltearHoja(sentido, ladosViejos, ladosNuevos);
+      else if(!sinMovimiento.matches) hoja.classList.add("suave");
+    }
+    $("#ant").disabled = $("#ant2").disabled = n===0;
+    $("#sig").disabled = $("#sig2").disabled = n===hojas.length-1;
+    $("#avance").max = hojas.length-1; $("#avance").value = n;
+    $("#contador").textContent = `${n+1} / ${hojas.length}`;
+    // precargar las láminas vecinas
+    [n+1,n-1].forEach(k=>{ if(hojas[k] && hojas[k].img){ const im=new Image(); im.src=hojas[k].img; }});
+    const h = hojas[n];
+    const ancla = h.id || (h.tipo==="indice" ? "indice" : h.tipo==="carta" ? "carta" : "pagina-"+(n+1));
+    if(location.hash !== "#"+ancla) history.replaceState(null, "", "#"+ancla);
+    ajustarLetra(hoja);
+    if(leerSolo && (audioDe(h) || hoja.querySelector(".escuchar[data-tts]"))) tocar(hoja.querySelector(".escuchar"));
+  }
+
+  const dosPaginas = matchMedia("(min-width:821px) and (orientation:landscape)");
+  const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
+  // La hoja derecha (o izquierda, al regresar) gira sobre el lomo
+  function voltearHoja(sentido, viejos, nuevos){
+    const copia = el => { const c = el.cloneNode(true); c.removeAttribute("tabindex"); return c; };
+    const queda = document.createElement("div");
+    const hojaQueGira = document.createElement("div");
+    const frente = document.createElement("div"), atras = document.createElement("div");
+    frente.className = "cara frente"; atras.className = "cara atras";
+    if(sentido>0){
+      queda.className = "queda izq";  queda.appendChild(copia(viejos[0]));   // lo que se ve a la izquierda mientras gira
+      hojaQueGira.className = "voltea der";
+      frente.appendChild(copia(viejos[1])); atras.appendChild(copia(nuevos[0]));
+    }else{
+      queda.className = "queda der";  queda.appendChild(copia(viejos[1]));
+      hojaQueGira.className = "voltea izq";
+      frente.appendChild(copia(viejos[0])); atras.appendChild(copia(nuevos[1]));
+    }
+    hojaQueGira.append(frente, atras);
+    queda.setAttribute("aria-hidden","true"); hojaQueGira.setAttribute("aria-hidden","true");
+    libro.append(queda, hojaQueGira);
+    const limpiar = ()=>{ queda.remove(); hojaQueGira.remove(); };
+    hojaQueGira.addEventListener("animationend", e=>{ if(e.target===hojaQueGira) limpiar(); });
+    setTimeout(limpiar, 1200);
+  }
+
+  // En pantalla grande, achica la letra de la carta hasta que quepa sin scroll
+  function ajustarLetra(hoja){
+    const lado = hoja.querySelector(".lado.carta");
+    if(!lado || !dosPaginas.matches) { if(lado) lado.style.fontSize=""; return; }
+    let t = 1.15;                       // tamaño inicial (rem)
+    lado.style.fontSize = t + "rem";
+    while(lado.scrollHeight > lado.clientHeight + 1 && t > 0.72){
+      t -= 0.03; lado.style.fontSize = t.toFixed(2) + "rem";
+    }
+  }
+  window.addEventListener("resize", ()=>{ const h=libro.querySelector(".hoja"); if(h) ajustarLetra(h); });
+
+  function tocar(btn){
+    if(!btn) return;
+    const src = btn.dataset.audio;
+    if(btn.getAttribute("aria-pressed")==="true"){ pararVoz(); return; }
+    pararVoz();
+    if(btn.dataset.tts){
+      if(leerConVozDelNavegador(btn, () => { if(btn.getAttribute("aria-pressed")==="true") pararVoz(); })){
+        btn.setAttribute("aria-pressed","true");
+        btn.querySelector(".rotulo").textContent = tx("Parar","Stop");
+        return;
+      }
+      const u = new SpeechSynthesisUtterance(btn.dataset.tts);
+      u.lang = idioma === "en" ? "en-US" : "es-MX";
+      const v = vozDelNavegador(); if(v) u.voice = v;
+      u.rate = 0.92;
+      u.onend = () => { if(btn.getAttribute("aria-pressed")==="true") pararVoz(); };
+      btn.setAttribute("aria-pressed","true");
+      btn.querySelector(".rotulo").textContent = tx("Parar","Stop");
+      speechSynthesis.speak(u);
+      return;
+    }
+    voz.src = src;
+    voz.play().then(()=>{
+      btn.setAttribute("aria-pressed","true");
+      btn.querySelector(".rotulo").textContent = tx("Pausar","Pause");
+      seguirGrabacion(btn);
+    }).catch(()=>{});
+  }
+  voz.addEventListener("ended", pararVoz);
+
+  function desdeAncla(){
+    const a = decodeURIComponent(location.hash.slice(1));
+    if(!a) return 0;
+    if(a==="indice") return hojas.findIndex(h=>h.tipo==="indice");
+    if(a==="carta") return hojas.findIndex(h=>h.tipo==="carta");
+    const porId = hojas.findIndex(h=>h.id===a);
+    if(porId>=0) return porId;
+    const m = a.match(/^pagina-(\d+)$/);
+    return m ? (+m[1]-1) : 0;
+  }
+
+  // Eventos
+  $("#ant").onclick = $("#ant2").onclick = ()=>ir(actual-1,-1);
+  $("#sig").onclick = $("#sig2").onclick = ()=>ir(actual+1, 1);
+  window.addEventListener("hashchange", ()=>{ const n=desdeAncla(); if(n!==actual) ir(n, n>actual?1:-1); });
+
+  libro.addEventListener("click", e=>{
+    const b = e.target.closest(".escuchar"); if(b){ tocar(b); return; }
+    const a = e.target.closest("[data-ir]"); if(a){ ir(+a.dataset.ir, 1); return; }
+    const l = e.target.closest("[data-grande]"); if(l) abrirVisor(l.dataset.grande, l.querySelector("img").alt);
+  });
+  libro.addEventListener("keydown", e=>{
+    const l = e.target.closest("[data-grande]");
+    if(l && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); abrirVisor(l.dataset.grande, l.querySelector("img").alt); }
+  });
+
+  document.addEventListener("keydown", e=>{
+    if($("#visor").classList.contains("abierto")){ if(e.key==="Escape") cerrarVisor(); return; }
+    if(e.target.closest("video")) return;
+    if(e.key==="ArrowRight"||e.key==="PageDown") ir(actual+1,1);
+    if(e.key==="ArrowLeft"||e.key==="PageUp") ir(actual-1,-1);
+    if(e.key==="Home") ir(0,-1);
+    if(e.key==="End") ir(hojas.length-1,1);
+  });
+
+  // deslizar el dedo
+  let x0=null, y0=null;
+  libro.addEventListener("touchstart", e=>{ x0=e.touches[0].clientX; y0=e.touches[0].clientY; }, {passive:true});
+  libro.addEventListener("touchend", e=>{
+    if(x0===null) return;
+    const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0;
+    if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5) ir(actual+(dx<0?1:-1), dx<0?1:-1);
+    x0=null;
+  });
+
+  $("#btn-auto").onclick = function(){
+    leerSolo = !leerSolo; this.setAttribute("aria-pressed", leerSolo);
+    try{ localStorage.setItem("cucu-leer", leerSolo?"1":"0"); }catch(e){}
+    if(leerSolo) tocar(libro.querySelector(".escuchar")); else pararVoz();
+  };
+  $("#btn-letra").onclick = function(){
+    const g = document.body.classList.toggle("letra-grande"); this.setAttribute("aria-pressed", g);
+    try{ localStorage.setItem("cucu-letra", g?"1":"0"); }catch(e){}
+  };
+
+  // visor de láminas
+  let volverA = null;
+  function abrirVisor(src, alt){
+    volverA = document.activeElement;
+    $("#visor-img").src = src; $("#visor-img").alt = alt||"";
+    $("#visor").classList.add("abierto"); $("#visor-cerrar").focus();
+  }
+  function cerrarVisor(){ $("#visor").classList.remove("abierto"); if(volverA) volverA.focus(); }
+  $("#visor").onclick = cerrarVisor;
+
+  // Idioma: el libro siempre abre en español
+  function rotular(){
+    document.documentElement.lang = idioma;
+    document.title = campo(LIBRO,"titulo");
+    $("#nombre-libro").textContent = campo(LIBRO,"titulo");
+    const bI = $("#btn-idioma");
+    bI.textContent = EN() ? "Español" : "English";
+    bI.lang = EN() ? "es" : "en";
+    bI.setAttribute("aria-label", EN() ? "Leer el cuento en español" : "Read the story in English");
+    const t = (sel, txt, aria) => { const el=$(sel); el.querySelector(".txt").textContent=txt; el.setAttribute("aria-label",aria); };
+    t("#lnk-bib", tx("Biblioteca","Library"), tx("Volver a la biblioteca de cuentos","Back to the story library"));
+    t("#lnk-ind", tx("Índice","Contents"), tx("Ir al índice","Go to the contents"));
+    t("#btn-auto", tx("Léemelo","Read to me"), tx("Léemelo: cada página se lee en voz alta al pasarla","Read to me: each page is read aloud when you turn it"));
+    t("#btn-letra", tx("Letra","Text"), tx("Letra más grande","Larger text"));
+    $("#ant").setAttribute("aria-label",tx("Página anterior","Previous page")); $("#ant2").setAttribute("aria-label",tx("Página anterior","Previous page"));
+    $("#sig").setAttribute("aria-label",tx("Página siguiente","Next page")); $("#sig2").setAttribute("aria-label",tx("Página siguiente","Next page"));
+    $("#avance").setAttribute("aria-label",tx("Avance en el libro","Progress through the book"));
+    $("#visor-cerrar").setAttribute("aria-label",tx("Cerrar la lámina","Close the picture"));
+  }
+  $("#btn-idioma").onclick = () => {
+    idioma = EN() ? "es" : "en";
+    try{ const u = new URL(location.href); u.searchParams.set("lang", idioma); history.replaceState(null, "", u); }catch(e){}
+    rotular(); ir(actual);
+  };
+  if(!LIBRO.narracion.es && !LIBRO.narracion.en) $("#btn-auto").style.display = "none";
+  rotular();
+  ir(desdeAncla());
+})();
+</script>
+</body>
+</html>
